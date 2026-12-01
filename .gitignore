@@ -1,0 +1,19 @@
+# Dependencies
+/node_modules/
+
+# npm lockfile and logs
+/package-lock.json
+npm-debug.log*
+
+# Local environment variables
+.env
+.env.*
+!.env.example
+
+# Generated output
+/coverage/
+/dist/
+
+# macOS
+.DS_Store
+

@@ -1,0 +1,29 @@
+{
+  "name": "546-project",
+  "version": "1.0.0",
+  "description": "TBD",
+  "homepage": "https://github.com/werabigos/546-Project#readme",
+  "bugs": {
+    "url": "https://github.com/werabigos/546-Project/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/werabigos/546-Project.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "express": "^5.3.0",
+    "express-handlebars": "^9.0.6",
+    "express-session": "^1.19.0",
+    "handlebars": "^4.7.10",
+    "mongodb": "^7.9.1"
+  }
+}
