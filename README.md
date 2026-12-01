@@ -2,13 +2,7 @@
 
 ## TODO
 
-### Setup
-- [ ] Commit `package-lock.json` (remove it from `.gitignore`)
-- [ ] Add `.env` to `.gitignore` and create a `.env` with the MongoDB URL and DB name
-- [ ] Read database settings from environment variables in `config/settings.js`
-- [ ] Decide whether `public/fonts/` is needed (remove it if using a CDN)
-
-### Backend foundation
+### Bfoundation
 - [ ] Set up Express in `app.js` (body parsers, static files, route mounts, error handler)
 - [ ] Add `middleware/errorHandler.js` and `utils/errors.js` (`AppError`)
 - [ ] Add `middleware/auth.js`
@@ -52,7 +46,7 @@
 - [ ] Map view (`public/js/map.js`)
 - [ ] Decide whether pages are server-rendered (`views/`) or client-rendered
 
-### Later
+### EXTRA features mentioned on google docs
 - [ ] Video uploads
 - [ ] Live location tracking (backlog)
 - [ ] Price sharing per location or transport
