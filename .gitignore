@@ -1,10 +1,6 @@
 # Dependencies
 /node_modules/
 
-# npm lockfile and logs
-/package-lock.json
-npm-debug.log*
-
 # Local environment variables
 .env
 .env.*
