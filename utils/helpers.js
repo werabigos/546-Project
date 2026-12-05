@@ -35,5 +35,3 @@ export const validateObjectId = (id, varName = "userId") => {
   }
   return trimmed;
 };
-
-export v
