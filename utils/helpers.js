@@ -25,7 +25,7 @@ export const inputError = (message) =>
  * @param {string} varName - The name of the variable for error messages.
  * @returns {string} - The validated ObjectId string.
  */
-const validateObjectId = (id, varName = "userId") => {
+export const validateObjectId = (id, varName = "userId") => {
   if (!validateString(id)) {
     throw inputError(`${varName} must be a non-empty string`);
   }
@@ -35,3 +35,5 @@ const validateObjectId = (id, varName = "userId") => {
   }
   return trimmed;
 };
+
+export v
