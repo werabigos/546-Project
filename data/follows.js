@@ -1,17 +1,7 @@
 import { ObjectId } from "mongodb";
-import { validateString, inputError } from "../utils/helpers.js";
+import { inputError, validateObjectId } from "../utils/helpers.js";
 import { users } from "../config/mongoCollections.js";
 
-const validateObjectId = (id, varName = "userId") => {
-  if (!validateString(id)) {
-    throw inputError(`${varName} must be a non-empty string`);
-  }
-  const trimmed = id.trim();
-  if (!ObjectId.isValid(trimmed)) {
-    throw inputError(`${varName} is not a valid ObjectId`);
-  }
-  return trimmed;
-};
 
 // current user follow the target user
 // store string objectids in the currenrUser.following and targetUser.followers

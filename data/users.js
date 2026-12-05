@@ -1,5 +1,5 @@
 import { validateString, inputError } from "../utils/helpers.js";
-import { users } from "../utils/mongoCollections.js";
+import { users } from "../config/mongoCollections.js";
 import bcrypt from "bcrypt";
 import validator from "validator";
 
