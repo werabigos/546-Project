@@ -1,3 +1,4 @@
+import { ObjectId } from 'mongodb';
 /**
  * Validates a string input.
  * @param {string} str - The string to validate.
@@ -14,3 +15,26 @@ export const validateString = (str) => {
  */
 export const inputError = (message) =>
   Object.assign(new Error(message), { isInputError: true });
+
+
+
+
+export const checkId = (id) => {
+    if (typeof id !== 'string') {
+        throw inputError('ID must be a string');
+    }
+
+    id = id.trim();
+
+    if (!ObjectId.isValid(id)) {
+        throw inputError('Invalid ID');
+    }
+
+    return id;
+};
+
+export default {
+  validateString,
+  inputError,
+  checkId
+};

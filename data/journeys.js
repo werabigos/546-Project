@@ -1,0 +1,181 @@
+import { helpers } from "../utils/helpers";
+import { journeys,users} from "../config/mongoCollections";
+import { ObjectId } from "mongodb";
+
+// Create a new journey for a user
+export const createJourney = async (
+    userId,
+    start,
+    destination,
+    description,
+    hashtags = [],
+) => {
+    userId = helpers.checkId(userId);
+    if (!helpers.validateString(start)) {
+    throw helpers.inputError(
+        "Start location must be a non-empty string"
+        );
+    }
+    start = start.trim();
+    
+    if (!helpers.validateString(destination)) {
+        throw helpers.inputError(
+            "Destination must be a non-empty string"
+        );
+    }
+    destination = destination.trim();
+
+
+    if (!helpers.validateString(description)) {
+        throw helpers.inputError(
+            "Description must be a non-empty string"
+        );
+    }
+    description = description.trim();
+
+    if (!Array.isArray(hashtags)) {
+        throw helpers.inputError("Hashtags must be an array");
+    }
+    hashtags = hashtags.map(tag => {
+        if (!helpers.validateString(tag)) {
+            throw helpers.inputError("Each hashtag must be a non-empty string");
+        }
+        return tag.trim();
+    });
+    const newJourney = {
+        userId:new ObjectId(userId),
+        start,
+        destination,
+        description,
+        hashtags,
+        likesCount:0,
+        createdOn: new Date(),
+        mapPoints:[],
+        comments: []
+    };
+    const journeysCollection = await journeys();
+    const usersCollection = await users();
+    const user = await usersCollection.findOne({ _id: new ObjectId(userId) });
+    if (!user) {
+        throw helpers.inputError("User not found");
+    }
+    const insertInfo = await journeysCollection.insertOne(newJourney);
+    if (!insertInfo.acknowledged || !insertInfo.insertedId) {
+        throw helpers.inputError("Could not add journey");
+    }
+    const userUpdateInfo = await usersCollection.updateOne(
+        { _id: new ObjectId(userId) },
+        {
+        $addToSet: {
+            createdJourneys: insertInfo.insertedId.toString()
+        }
+    }
+    );
+    if (!userUpdateInfo.acknowledged || userUpdateInfo.modifiedCount === 0) {
+        throw helpers.inputError("Could not update user with new journey");
+    }
+    return await journeysCollection.findOne({ _id: insertInfo.insertedId });
+};
+
+// Get a journey by its ID
+export const getJourneyById = async (journeyId) => {
+    journeyId = helpers.checkId(journeyId);
+    const journeysCollection = await journeys();
+    const journey = await journeysCollection.findOne({ _id: new ObjectId(journeyId) });
+    if (!journey) {
+        throw helpers.inputError("Journey not found");
+    }
+    return journey;
+};
+
+// Get all journeys sorted by creation date (most recent first)
+export const getAllJourneys = async () => {
+    const journeysCollection = await journeys();
+    return await journeysCollection.find({}).sort({ createdOn: -1 }).toArray();
+};
+
+// Get all journeys created by a specific user (most recent first)
+export const getJourneysByUserId = async (userId) => {
+    userId = helpers.checkId(userId);
+    const journeysCollection = await journeys();
+    const userJourneys = await journeysCollection.find({ userId: new ObjectId(userId) }).sort({ createdOn: -1 }).toArray();
+    return userJourneys;
+};
+
+// Update a journey by its ID (partial update)
+export const updateJourneyPatch = async (journeyId, updateData) => {
+    journeyId = helpers.checkId(journeyId);
+    if (!updateData ||
+        typeof updateData !== "object" ||
+        Array.isArray(updateData) ||
+        Object.keys(updateData).length === 0
+    )
+    {
+        throw helpers.inputError("Update data must be a non-empty object");
+    }
+    const updateFields = {};
+    if (Object.hasOwn(updateData, "start")) {
+        if (!helpers.validateString(updateData.start)) {
+            throw helpers.inputError("Start must be a non-empty string");
+        }
+        updateFields.start = updateData.start.trim();
+    }
+    if (Object.hasOwn(updateData,"destination")) {
+        if (!helpers.validateString(updateData.destination)) {
+            throw helpers.inputError("Destination must be a non-empty string");
+        }
+        updateFields.destination = updateData.destination.trim();
+    }
+    if (Object.hasOwn(updateData, "description")) {
+        if (!helpers.validateString(updateData.description)) {
+            throw helpers.inputError("Description must be a non-empty string");
+        }
+        updateFields.description = updateData.description.trim();
+    }
+    if (Object.hasOwn(updateData,"hashtags")){
+        if (!Array.isArray(updateData.hashtags) || updateData.hashtags.some(tag => !helpers.validateString(tag))) {
+            throw helpers.inputError("Hashtags must be an array of non-empty strings");
+        }
+        updateFields.hashtags = updateData.hashtags.map(tag => tag.trim());
+    }
+    if (Object.keys(updateFields).length === 0) {
+        throw helpers.inputError("No valid fields to update");
+    }
+    const journeysCollection = await journeys();
+    const updateInfo = await journeysCollection.findOneAndUpdate(
+        { _id: new ObjectId(journeyId) },
+        { $set: updateFields },
+        { returnDocument: "after" }
+    );
+    
+    if (!updateInfo) {
+        throw helpers.inputError("Could not update journey");
+    }
+    return updateInfo;
+}
+
+// Delete a journey by its ID
+export const deleteJourneyById = async (journeyId) => {
+    journeyId = helpers.checkId(journeyId);
+    const journeysCollection = await journeys();
+    const deleteInfo = await journeysCollection.deleteOne({ _id: new ObjectId(journeyId) });
+    if (deleteInfo.deletedCount === 0) {
+        throw helpers.inputError("Could not delete journey");
+    }
+    return {...deleteInfo, deleted:true};
+}
+
+
+export default {
+    createJourney,
+    getJourneyById,
+    getJourneysByUserId,
+    getAllJourneys,
+    updateJourneyPatch,
+    deleteJourneyById
+};
+
+
+
+
+
