@@ -2,8 +2,9 @@ import { ObjectId } from "mongodb";
 
 /**
  * Validates a string input. Generally, do not use this to validate passwords 
- * @param {string} str - The string to validate.
- * @returns {boolean} - Nothing, but throws an error if something went wrong.
+ * @param {string} string - The string to validate.
+ * @param {string} varName - the variable name of the thing being validated
+ * @throws {Error} an inputError if something went wrong.
  */
 export const validateString = (string, varName, canBeEmpty=false) => {
   if (string === null || typeof string === "undefined") 
@@ -12,7 +13,6 @@ export const validateString = (string, varName, canBeEmpty=false) => {
     if (!canBeEmpty) {
         if (string.trim() === "") throw inputError(`'${varName}' cannot be empty after trimming`);
     }
-    return string;
 };
 
 /**
@@ -28,7 +28,7 @@ export const inputError = (message) =>
  * Validates an ObjectId string.
  */
 export const validateObjectId = (id, varName = "userId") => {
-  validateString(id, 'id');
+  validateString(id, varName);
   const trimmed = id.trim();
   if (!ObjectId.isValid(trimmed)) {
     throw inputError(`${varName} is not a valid ObjectId`);
@@ -42,7 +42,7 @@ export const validateObjectId = (id, varName = "userId") => {
  * @param {string} varName name of the variable to be displayed in error messages
  */
 export const matchLettersDigits = (string, varName) => {
-    if (!string.match(/^[A-Za-z0-9]+$/)) throw `${varName} must only contain letters and digits.`;
+    if (!string.match(/^[A-Za-z0-9]+$/)) throw inputError(`${varName} must only contain letters and digits.`);
 };
 
 /**
@@ -53,5 +53,5 @@ export const matchLettersDigits = (string, varName) => {
  * @param {int} upper upper boundary, inclusive
  */
 export const checkBetweenRange = (num, varName, lower, upper) => {
-    if (num < lower || num > upper) throw `${varName} must be between ${lower} and ${upper} units long`;
+    if (num < lower || num > upper) throw inputError(`${varName} must be between ${lower} and ${upper} units long`);
 };
