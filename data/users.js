@@ -1,12 +1,23 @@
-import { validateString, inputError } from "../utils/helpers.js";
+import {
+  validateString,
+  inputError,
+  matchLettersDigits,
+  checkBetweenRange
+} from "../utils/helpers.js";
 import { users } from "../config/mongoCollections.js";
 import bcrypt from "bcrypt";
 import validator from "validator";
 
+const getUserByUsername = async (username) => {
+  const usersCollection = await users();
+  let user = await usersCollection.findOne({username});
+  if (user) return user;
+};
+
 export const createUser = async (username, email, password) => {
-  if (!validateString(username)) throw inputError("Username must be a string");
-  if (!validateString(email)) throw inputError("Email must be a string");
-  if (!validateString(password)) throw inputError("Password must be a string");
+  validateString(username, 'username');
+  validateString(email, 'email');
+  validateString(password, 'password');
 
   if (!/^[a-zA-Z0-9_]+$/.test(username)) throw inputError("Invalid symbols in username");
   if (!validator.isEmail(email)) throw inputError("Invalid email format");
@@ -57,3 +68,55 @@ export const createUser = async (username, email, password) => {
 
   return { userCreated: true };
 };
+
+export const authenticateUser = async (username, password) => {
+  // username -- QUERY AS LOWERCASE
+  checkString(username, 'username');
+  username = username.trim().toLowerCase();
+  matchLettersDigits(username, 'username');
+  checkBetweenRange(username.length, 'username', 5, 15);
+
+  // password
+  if (!password || typeof password !== 'string' || password === '') throw `password must be a nonempty string`;
+
+  // authentication
+  let user = await getUserByUsername(username);
+  let lastLogin;
+  if (user) {
+    // decrypt password with bcrypt
+    const passwordsSame = await bcrypt.compare(password, user.hashedPassword);
+    if (passwordsSame) {
+      // set lastLogin to current date and time
+      const now = new Date();
+      const mdy = helpers.formatMDY(now);
+      const hm = helpers.formatHM(now);
+      lastLogin = `${mdy} ${hm}`;
+
+      // update lastLogin in the database
+      const usersCollection = await users();
+      const updatedUser = {
+        lastLogin: lastLogin
+      }; 
+      const updatedInfo = await usersCollection.findOneAndUpdate(
+        {_id: user._id},
+        {$set: updatedUser},
+        {returnDocument: 'after'}
+      );
+      if (!updatedInfo) throw new Error(`could not update user successfully`);
+
+      // return user's information without password
+      return {
+        firstName: user.firstName,
+        lastName: user.lastName,
+        username: user.username,
+        favoriteEventType: user.favoriteEventType,
+        displayPreferences: user.displayPreferences,
+        accountRole: user.accountRole,
+        registeredDate: user.registeredDate,
+        lastLogin: lastLogin
+      };
+    } else throw 'Either the username or password is invalid';
+  } 
+  throw 'Either the username or password is invalid';
+};
+

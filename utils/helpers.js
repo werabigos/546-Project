@@ -1,14 +1,19 @@
 import { ObjectId } from "mongodb";
 
 /**
- * Validates a string input.
+ * Validates a string input. Generally, do not use this to validate passwords 
  * @param {string} str - The string to validate.
- * @returns {boolean} - True if the string is valid, false otherwise.
+ * @returns {boolean} - Nothing, but throws an error if something went wrong.
  */
-export const validateString = (str) => {
-  return typeof str === "string" && str.trim().length > 0;
+export const validateString = (string, varName, canBeEmpty=false) => {
+  if (string === null || typeof string === "undefined") 
+        throw inputError(`'${varName}' cannot be null or undefined`);
+    if (typeof string != "string") throw inputError(`${varName} must be of type string!`);
+    if (!canBeEmpty) {
+        if (string.trim() === "") throw inputError(`'${varName}' cannot be empty after trimming`);
+    }
+    return string;
 };
-
 
 /**
  * Creates an input error with a custom message.
@@ -26,12 +31,30 @@ export const inputError = (message) =>
  * @returns {string} - The validated ObjectId string.
  */
 export const validateObjectId = (id, varName = "userId") => {
-  if (!validateString(id)) {
-    throw inputError(`${varName} must be a non-empty string`);
-  }
+  validateString(id, 'id');
   const trimmed = id.trim();
   if (!ObjectId.isValid(trimmed)) {
     throw inputError(`${varName} is not a valid ObjectId`);
   }
   return trimmed;
+};
+
+/**
+ * 
+ * @param {string} string string to validate
+ * @param {string} varName name of the variable to be displayed in error messages
+ */
+export const matchLettersDigits = (string, varName) => {
+    if (!string.match(/^[A-Za-z0-9]+$/)) throw `${varName} must only contain letters and digits.`;
+};
+
+/**
+ * 
+ * @param {*} num  the number to check
+ * @param {string} varName name of the variable to be displayed in error messages
+ * @param {int} lower lower boundary, inclusive
+ * @param {int} upper upper boundary, inclusive
+ */
+export const checkBetweenRange = (num, varName, lower, upper) => {
+    if (num < lower || num > upper) throw `${varName} must be between ${lower} and ${upper} units long`;
 };
