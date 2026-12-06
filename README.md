@@ -3,7 +3,7 @@
 ## TODO
 
 ### Bfoundation
-- [ ] `app.js` 
+- [x] `app.js` (@werabigos - in progress)
 - [ ] Set up `middleware` files
 
 ### Data layer
@@ -19,14 +19,14 @@
 
 ### Routes
 - [ ] `routes/auth.js`
-- [ ] `routes/users.js`
+- [X] `routes/users.js` (@werabigos - in progress)
 - [ ] `routes/journeys.js`
 - [ ] `routes/photos.js`
 - [ ] `routes/comments.js`
 - [ ] `routes/mapPoints.js`
 - [ ] `routes/follows.js`
 - [ ] `routes/feed.js`
-- [ ] `routes/index.js`
+- [X] `routes/index.js` (@werabigos - in progress)
 
 ### Photos and location
 - [ ] Just change this as you do anything because I don't know how to write this part

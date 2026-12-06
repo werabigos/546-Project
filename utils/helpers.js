@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
  * Validates a string input. Generally, do not use this to validate passwords 
  * @param {string} string - The string to validate.
  * @param {string} varName - the variable name of the thing being validated
+ * @param {boolean} canBeEmpty - whether the string can be empty
  * @throws {Error} an inputError if something went wrong.
  */
 export const validateString = (string, varName, canBeEmpty=false) => {

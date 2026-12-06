@@ -26,17 +26,9 @@ export const createUser = async (username, email, password) => {
   email = email.trim();
 
   // ADJUST LENGTH REQUIREMENTS AS NEEDED
-  if (username.length < 3 || username.length > 50)
-    throw inputError("Username length must be between 3 and 50 characters");
-  if (email.length < 5 || email.length > 100)
-    throw inputError(
-      "Email length must be between 5 and 100 characters: " + email.length,
-    );
-  if (password.length < 6 || password.length > 100)
-    throw inputError(
-      "Password length must be between 6 and 100 characters: " +
-        password.length,
-    );
+  checkBetweenRange(username.length, 'username', 3, 50);
+  checkBetweenRange(email.length, 'email', 5, 100);
+  checkBetweenRange(password.length, 'password', 6, 100);
 
   const usersCollection = await users();
 
