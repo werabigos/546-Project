@@ -13,7 +13,7 @@
 - [ ] `data/comments.js` (@zackjwilk - in progress)
 - [ ] `data/mapPoints.js`
 - [x] `data/follows.js` (@shilinliu00)
-- [ ] `data/feed.js` (@shilinliu00 - in progress)
+- [ ] `data/feed.js` (@shilinliu00)
 - [ ] `data/search.js` (@zackjwilk - in progress)
 - [ ] `data/timeline.js`
 
