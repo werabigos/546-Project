@@ -9,12 +9,12 @@
 ### Data layer
 - [x] `data/users.js` (@werabigos - in progress)
 - [ ] `data/journeys.js` 
-- [ ] `data/photos.js`
-- [ ] `data/comments.js`
+- [ ] `data/photos.js` (@zackjwilk - in progress)
+- [ ] `data/comments.js` (@zackjwilk - in progress)
 - [ ] `data/mapPoints.js`
 - [x] `data/follows.js` (@shilin)
 - [ ] `data/feed.js` 
-- [ ] `data/search.js`
+- [ ] `data/search.js` (@zackjwilk - in progress)
 - [ ] `data/timeline.js`
 
 ### Routes
