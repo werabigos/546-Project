@@ -24,7 +24,10 @@
     "express-handlebars": "^9.0.6",
     "express-session": "^1.19.0",
     "handlebars": "^4.7.10",
-    "mongodb": "^7.9.1",
+    "mongodb": "^7.10.0",
     "validator": "^13.15.35"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true
   }
 }
