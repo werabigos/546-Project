@@ -1,16 +1,36 @@
-/*
-import NAME from "./FILENAME.js";
 
-const constructorMethod = (app) => {
-  app.use("/", NAME);
+import express from 'express';
+const app = express();
+import session from 'express-session';
+import exphbs from 'express-handlebars';
+app.engine('handlebars', exphbs.engine({defaultLayout:'main'}));
+app.set('view engine', 'handlebars');
 
-  app.use((req, res) => {
-    return res.status(404).render("error", {
-      title: "Error",
-      error: "Page not found",
-    });
-  });
-};
+//import {requestLogger} from './middleware.js';
+import configRoutes from './routes/index.js';
 
-export default constructorMethod;
-*/
+app.engine('handlebars', exphbs.engine({defaultLayout: 'main'}));
+app.set('view engine', 'handlebars');
+
+app.use('/public', express.static('public'));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use(
+  session({
+    name: 'EventAuthState',
+    secret: 'some secret string!',
+    resave: false,
+    saveUninitialized: false
+  })
+);
+
+//app.use(requestLogger);
+
+// APPLICATION ROUTES
+configRoutes(app);
+
+app.listen(3000, () => {
+  console.log("We've now got a server!");
+  console.log('Your routes will be running on http://localhost:3000');
+});

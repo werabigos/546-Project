@@ -1,8 +1,9 @@
 import {
   validateString,
   inputError,
-  matchLettersDigits,
-  checkBetweenRange
+  validateHexColor,
+  validateObject,
+  formatMDY
 } from "../utils/helpers.js";
 import { users } from "../config/mongoCollections.js";
 import bcrypt from "bcrypt";
@@ -14,16 +15,16 @@ const getUserByUsername = async (username) => {
   if (user) return user;
 };
 
-export const createUser = async (username, email, password) => {
+export const createUser = async (username, email, password, displayPreferences) => {
   validateString(username, 'username');
   validateString(email, 'email');
   validateString(password, 'password');
 
+  username = username.trim().toLowerCase();
+  email = email.trim().toLowerCase();
+
   if (!/^[a-zA-Z0-9_]+$/.test(username)) throw inputError("Invalid symbols in username");
   if (!validator.isEmail(email)) throw inputError("Invalid email format");
-
-  username = username.trim();
-  email = email.trim();
 
   // ADJUST LENGTH REQUIREMENTS AS NEEDED
   if (username.length < 3 || username.length > 50)
@@ -37,6 +38,17 @@ export const createUser = async (username, email, password) => {
       "Password length must be between 6 and 100 characters: " +
         password.length,
     );
+
+  validateObject(displayPreferences, 'displayPreferences');
+  if (Object.keys(displayPreferences).length !== 2 ||
+      !Object.keys(displayPreferences).includes("backgroundColor") ||
+      !Object.keys(displayPreferences).includes("textColor"))
+    throw inputError(`displayPreferences can only contain backgroundColor and textColor as its properties`);
+  // color validation
+  validateHexColor(displayPreferences["backgroundColor"], 'backgroundColor');
+  validateHexColor(displayPreferences["textColor"], 'textColor');
+  if (displayPreferences["backgroundColor"].toLowerCase() === displayPreferences["textColor"].toLowerCase())
+    throw inputError(`backgroundColor and textColor cannot be the same hex value`);
 
   const usersCollection = await users();
 
@@ -57,6 +69,7 @@ export const createUser = async (username, email, password) => {
     username,
     email,
     hashedPassword,
+    displayPreferences,
     createdOn: new Date(),
     followers: [],
     following: [],
@@ -71,52 +84,26 @@ export const createUser = async (username, email, password) => {
 
 export const authenticateUser = async (username, password) => {
   // username -- QUERY AS LOWERCASE
-  checkString(username, 'username');
+  validateString(username, 'username');
   username = username.trim().toLowerCase();
-  matchLettersDigits(username, 'username');
-  checkBetweenRange(username.length, 'username', 5, 15);
 
   // password
-  if (!password || typeof password !== 'string' || password === '') throw `password must be a nonempty string`;
+  validateString(password, 'password');
 
   // authentication
   let user = await getUserByUsername(username);
-  let lastLogin;
   if (user) {
     // decrypt password with bcrypt
     const passwordsSame = await bcrypt.compare(password, user.hashedPassword);
     if (passwordsSame) {
-      // set lastLogin to current date and time
-      const now = new Date();
-      const mdy = helpers.formatMDY(now);
-      const hm = helpers.formatHM(now);
-      lastLogin = `${mdy} ${hm}`;
-
-      // update lastLogin in the database
-      const usersCollection = await users();
-      const updatedUser = {
-        lastLogin: lastLogin
-      }; 
-      const updatedInfo = await usersCollection.findOneAndUpdate(
-        {_id: user._id},
-        {$set: updatedUser},
-        {returnDocument: 'after'}
-      );
-      if (!updatedInfo) throw new Error(`could not update user successfully`);
-
       // return user's information without password
       return {
-        firstName: user.firstName,
-        lastName: user.lastName,
+        _id: user._id.toString(),
         username: user.username,
-        favoriteEventType: user.favoriteEventType,
-        displayPreferences: user.displayPreferences,
-        accountRole: user.accountRole,
-        registeredDate: user.registeredDate,
-        lastLogin: lastLogin
+        createdOn: user.createdOn,
+        displayPreferences: user.displayPreferences
       };
-    } else throw 'Either the username or password is invalid';
-  } 
-  throw 'Either the username or password is invalid';
+    } else throw inputError('Either the username or password is invalid');
+  } else throw inputError('Either the username or password is invalid');
 };
 

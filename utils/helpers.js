@@ -45,7 +45,7 @@ export const validateObjectId = (id, varName = "userId") => {
  * @param {string} varName name of the variable to be displayed in error messages
  */
 export const matchLettersDigits = (string, varName) => {
-    if (!string.match(/^[A-Za-z0-9]+$/)) throw inputError(`${varName} must only contain letters and digits.`);
+    if (!string.match(/^[A-Za-z0-9\_]+$/)) throw inputError(`${varName} must only contain letters and digits.`);
 };
 
 /**
@@ -57,4 +57,39 @@ export const matchLettersDigits = (string, varName) => {
  */
 export const checkBetweenRange = (num, varName, lower, upper) => {
     if (num < lower || num > upper) throw inputError(`${varName} must be between ${lower} and ${upper} units long`);
+};
+
+/**
+ * 
+ * @param {string} color hex color to be validated
+ * @param {string} varName name of variable being validated
+ * @throws inputError if error
+ */
+export const validateHexColor = (color, varName) => {
+    validateString(color, varName);
+    if (!color.match(/^#[A-Fa-f0-9]{6}$/)) throw inputError(`${varName} is an invalid hexadecimal color`);
+};
+
+/**
+ * 
+ * @param {Object} obj object to be validated
+ * @param {string} varName name of variable being validated
+ * @throws inputError if error
+ */
+export const validateObject = (obj, varName) => {
+    if (!(obj instanceof Object && Object.getPrototypeOf(obj) === Object.prototype))
+        throw inputError(`${varName} is not a valid object`);
+};
+
+/**
+ * 
+ * @param {Date} date date to be validated 
+ * @returns {String} date in MM/DD/YYYY format
+ * @throws inputError if error
+ */
+export const formatMDY = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth()+1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${month}/${day}/${year}`;
 };

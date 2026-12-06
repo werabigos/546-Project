@@ -1,0 +1,11 @@
+<h1 id="appTitle">Final project</h1>
+<p id="siteDescription">
+    Welcome to the journey
+</p>
+
+{{#if isAuthenticated}}
+    <a id="profileLink" href="/profile">Profile Page</a>
+{{else}}
+    <a id="registerLink" href="/register">Register Here</a>
+    <a id="signinLink" href="/signin">Sign In Here</a>
+{{/if}}

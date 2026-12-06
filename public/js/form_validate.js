@@ -1,0 +1,1 @@
+// client-side form validation for when a user registers

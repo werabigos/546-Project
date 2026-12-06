@@ -1,0 +1,18 @@
+<h1>{{num}} error</h1>
+
+{{#if error}}
+    <p>{{error}}</p>
+{{/if}}
+
+{{#if missingKeys}}
+    <p>User is missing the following fields:</p>
+    <ul>
+        {{#each missingKeys}}
+            <li>{{this}}</li>
+        {{/each}}
+    </ul>
+{{/if}}
+
+{{#if isAuthenticated}}
+    <a href="/profile">Back to Profile</a>
+{{/if}}

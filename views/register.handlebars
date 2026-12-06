@@ -1,0 +1,36 @@
+
+{{#if missingKeys}}
+    <p>User is missing the following fields:</p>
+    <ul>
+        {{#each missingKeys}}
+            <li>{{this}}</li>
+        {{/each}}
+    </ul>
+{{/if}}
+
+<div id="error" {{#unless error}}hidden{{/unless}}>{{#if num}}{{num}}: {{/if}}{{error}}</div>
+
+<form name="registration-form" id="registration-form" action="/register" method="POST">
+    <label for="username">Username</label>
+    <input type="text" name="username" id="username">
+
+    <label for="email">Email</label>
+    <input type="text" name="email" id="email">
+
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password">
+
+    <label for="confirmPassword">Confirm Password</label>
+    <input type="password" name="confirmPassword" id="confirmPassword">
+
+    <label for="backgroundColor">Background Color</label>
+    <input type="color" name="backgroundColor" id="backgroundColor">
+
+    <label for="textColor">Text Color</label>
+    <input type="color" name="textColor" id="textColor">
+
+    <button type="submit" name="submitButton" id="submitButton">Submit</button>
+</form>
+
+<a href="/signin">Already have an account? Click here to sign in</a>
+<a href="/">Home</a>

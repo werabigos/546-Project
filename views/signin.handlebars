@@ -1,0 +1,23 @@
+{{#if missingKeys}}
+    <p>User is missing the following fields:</p>
+    <ul>
+        {{#each missingKeys}}
+            <li>{{this}}</li>
+        {{/each}}
+    </ul>
+{{/if}}
+
+<div id="error" {{#unless error}}hidden{{/unless}}>{{#if num}}{{num}}: {{/if}}{{error}}</div>
+
+<form id="signin-form" action="/signin" method="POST">
+    <label for="username">Username</label>
+    <input type="text" name="username" id="username">
+
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password">
+
+    <button type="submit" name="submitButton" id="submitButton">Submit</button>
+</form>
+
+<a href="/register">Click here to register!</a>
+<a href="/">Home</a>
