@@ -1,5 +1,5 @@
 import { validateString, inputError } from "../utils/helpers.js";
-import { users } from "../utils/mongoCollections.js";
+import { users } from "../config/mongoCollections.js";
 import bcrypt from "bcrypt";
 import validator from "validator";
 
@@ -8,7 +8,9 @@ export const createUser = async (username, email, password) => {
   if (!validateString(email)) throw inputError("Email must be a string");
   if (!validateString(password)) throw inputError("Password must be a string");
 
-  // DECIDE IF CASE SENSITIVE OR CASE INSENSITIVE
+  if (!/^[a-zA-Z0-9_]+$/.test(username)) throw inputError("Invalid symbols in username");
+  if (!validator.isEmail(email)) throw inputError("Invalid email format");
+
   username = username.trim();
   email = email.trim();
 
@@ -16,20 +18,25 @@ export const createUser = async (username, email, password) => {
   if (username.length < 3 || username.length > 50)
     throw inputError("Username length must be between 3 and 50 characters");
   if (email.length < 5 || email.length > 100)
-    throw inputError("Email length must be between 5 and 100 characters: " + email.length);
+    throw inputError(
+      "Email length must be between 5 and 100 characters: " + email.length,
+    );
   if (password.length < 6 || password.length > 100)
-    throw inputError("Password length must be between 6 and 100 characters: " + password.length);
-
-  // ADD CHARACTER CHECK 
-
-  if (!validator.isEmail(email)) throw new Error("Invalid email format");
+    throw inputError(
+      "Password length must be between 6 and 100 characters: " +
+        password.length,
+    );
 
   const usersCollection = await users();
 
-  const taken = await usersCollection.findOne({ $or: [{ username }, { email }] });
+  const taken = await usersCollection.findOne({
+    $or: [{ username }, { email }],
+  });
   if (taken) {
     throw inputError(
-      taken.username === username ? "Username already exists" : "Email already in use"
+      taken.username === username
+        ? "Username already exists"
+        : "Email already in use",
     );
   }
 

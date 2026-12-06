@@ -7,12 +7,12 @@
 - [ ] Set up `middleware` files
 
 ### Data layer
-- [ ] `data/users.js`
-- [ ] `data/journeys.js` 
+- [x] `data/users.js` (@werabigos - in progress)
+- [x] `data/journeys.js` 
 - [ ] `data/photos.js`
 - [ ] `data/comments.js`
 - [ ] `data/mapPoints.js`
-- [ ] `data/follows.js`
+- [x] `data/follows.js` (@shilin)
 - [ ] `data/feed.js` 
 - [ ] `data/search.js`
 - [ ] `data/timeline.js`

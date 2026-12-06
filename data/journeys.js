@@ -10,7 +10,7 @@ export const createJourney = async (
     description,
     hashtags = [],
 ) => {
-    userId = helpers.checkId(userId);
+    userId = helpers.validateObjectId(userId);
     if (!helpers.validateString(start)) {
     throw helpers.inputError(
         "Start location must be a non-empty string"
@@ -79,7 +79,7 @@ export const createJourney = async (
 
 // Get a journey by its ID
 export const getJourneyById = async (journeyId) => {
-    journeyId = helpers.checkId(journeyId);
+    journeyId = helpers.validateObjectId(journeyId);
     const journeysCollection = await journeys();
     const journey = await journeysCollection.findOne({ _id: new ObjectId(journeyId) });
     if (!journey) {
@@ -96,7 +96,7 @@ export const getAllJourneys = async () => {
 
 // Get all journeys created by a specific user (most recent first)
 export const getJourneysByUserId = async (userId) => {
-    userId = helpers.checkId(userId);
+    userId = helpers.validateObjectId(userId);
     const journeysCollection = await journeys();
     const userJourneys = await journeysCollection.find({ userId: new ObjectId(userId) }).sort({ createdOn: -1 }).toArray();
     return userJourneys;
@@ -104,7 +104,7 @@ export const getJourneysByUserId = async (userId) => {
 
 // Update a journey by its ID (partial update)
 export const updateJourneyPatch = async (journeyId, updateData) => {
-    journeyId = helpers.checkId(journeyId);
+    journeyId = helpers.validateObjectId(journeyId);
     if (!updateData ||
         typeof updateData !== "object" ||
         Array.isArray(updateData) ||
@@ -156,7 +156,7 @@ export const updateJourneyPatch = async (journeyId, updateData) => {
 
 // Delete a journey by its ID
 export const deleteJourneyById = async (journeyId) => {
-    journeyId = helpers.checkId(journeyId);
+    journeyId = helpers.validateObjectId(journeyId);
     const journeysCollection = await journeys();
     const deleteInfo = await journeysCollection.deleteOne({ _id: new ObjectId(journeyId) });
     if (deleteInfo.deletedCount === 0) {
