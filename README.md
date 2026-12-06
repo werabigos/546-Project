@@ -37,7 +37,12 @@
 - [ ] `public/js/feed.js`
 - [ ] `public/js/journey.js`
 - [ ] `public/js/map.js`
-- [ ] `views/`
+- [ ] `views/error.handlebars` (@sydnar0 - in progress)
+- [ ] `views/home.handlebars` (@sydnar0 - in progress)
+- [ ] `views/register.handlebars` (@sydnar0 - in progress)
+- [ ] `views/signin.handlebars` (@sydnar0 - in progress)
+- [ ] `views/signout.handlebars` (@sydnar0 - in progress)
+- [ ] `views/profile.handlebars` (@sydnar0 - in progress)
 
 ### EXTRA features mentioned on google docs
 - [ ] Video uploads
