@@ -18,7 +18,7 @@
 - [ ] `data/timeline.js`
 
 ### Routes
-- [ ] `routes/auth.js`
+- [ ] `routes/auth.js` (@sydnar0 - in progress)
 - [X] `routes/users.js` (@werabigos - in progress)
 - [ ] `routes/journeys.js`
 - [ ] `routes/photos.js`
