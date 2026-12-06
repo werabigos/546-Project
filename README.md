@@ -12,8 +12,8 @@
 - [ ] `data/photos.js` (@zackjwilk - in progress)
 - [ ] `data/comments.js` (@zackjwilk - in progress)
 - [ ] `data/mapPoints.js`
-- [x] `data/follows.js` (@shilin)
-- [ ] `data/feed.js` 
+- [x] `data/follows.js` (@shilinliu00)
+- [ ] `data/feed.js` (@shilinliu00 - in progress)
 - [ ] `data/search.js` (@zackjwilk - in progress)
 - [ ] `data/timeline.js`
 
@@ -24,8 +24,8 @@
 - [ ] `routes/photos.js`
 - [ ] `routes/comments.js`
 - [ ] `routes/mapPoints.js`
-- [ ] `routes/follows.js`
-- [ ] `routes/feed.js`
+- [ ] `routes/follows.js`(@shilinliu00 - in progress)
+- [ ] `routes/feed.js`(@shilinliu00 - in progress)
 - [X] `routes/index.js` (@werabigos - in progress)
 
 ### Photos and location
