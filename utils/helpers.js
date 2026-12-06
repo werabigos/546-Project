@@ -18,18 +18,15 @@ export const validateString = (string, varName, canBeEmpty=false) => {
 
 /**
  * Creates an input error with a custom message.
- * @param {string} message - The error message.
- * @returns {Error} - An error object with an additional `isInputError` property set to true.
  */
 export const inputError = (message) =>
-  Object.assign(new Error(message), { isInputError: true });
+    Object.assign(new Error(message), { isInputError: true });
+
+
 
 
 /**
  * Validates an ObjectId string.
- * @param {ObjectId} id - The ObjectId to validate.
- * @param {string} varName - The name of the variable for error messages.
- * @returns {string} - The validated ObjectId string.
  */
 export const validateObjectId = (id, varName = "userId") => {
   validateString(id, varName);

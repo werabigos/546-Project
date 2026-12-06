@@ -8,7 +8,7 @@
 
 ### Data layer
 - [x] `data/users.js` (@werabigos - in progress)
-- [ ] `data/journeys.js` 
+- [x] `data/journeys.js` (@Elysian14-tech)
 - [ ] `data/photos.js` (@zackjwilk - in progress)
 - [ ] `data/comments.js` (@zackjwilk - in progress)
 - [ ] `data/mapPoints.js`
