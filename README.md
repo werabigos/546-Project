@@ -3,7 +3,7 @@
 ## TODO
 
 ### Bfoundation
-- [ ] `app.js` 
+- [x] `app.js` (@werabigos - in progress)
 - [ ] Set up `middleware` files
 
 ### Data layer
@@ -18,15 +18,15 @@
 - [ ] `data/timeline.js`
 
 ### Routes
-- [ ] `routes/auth.js`
-- [ ] `routes/users.js`
+- [ ] `routes/auth.js` (@sydnar0 - in progress)
+- [X] `routes/users.js` (@werabigos - in progress)
 - [ ] `routes/journeys.js`
 - [ ] `routes/photos.js`
 - [ ] `routes/comments.js`
 - [ ] `routes/mapPoints.js`
 - [ ] `routes/follows.js`
 - [ ] `routes/feed.js`
-- [ ] `routes/index.js`
+- [X] `routes/index.js` (@werabigos - in progress)
 
 ### Photos and location
 - [ ] Just change this as you do anything because I don't know how to write this part
@@ -37,7 +37,12 @@
 - [ ] `public/js/feed.js`
 - [ ] `public/js/journey.js`
 - [ ] `public/js/map.js`
-- [ ] `views/`
+- [ ] `views/error.handlebars` (@sydnar0 - in progress)
+- [ ] `views/home.handlebars` (@sydnar0 - in progress)
+- [ ] `views/register.handlebars` (@sydnar0 - in progress)
+- [ ] `views/signin.handlebars` (@sydnar0 - in progress)
+- [ ] `views/signout.handlebars` (@sydnar0 - in progress)
+- [ ] `views/profile.handlebars` (@sydnar0 - in progress)
 
 ### EXTRA features mentioned on google docs
 - [ ] Video uploads
