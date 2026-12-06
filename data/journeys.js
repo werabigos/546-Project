@@ -10,15 +10,15 @@ export const createJourney = async (
     description,
     hashtags = [],
 ) => {
-    userId = helpers.validateObjectId(userId);
-    if (!helpers.validateString(start)) {
+    userId = helpers.validateObjectId(userId, "userId");
+    if (!helpers.validateString(start, "start")) {
     throw helpers.inputError(
         "Start location must be a non-empty string"
         );
     }
     start = start.trim();
     
-    if (!helpers.validateString(destination)) {
+    if (!helpers.validateString(destination, "destination")) {
         throw helpers.inputError(
             "Destination must be a non-empty string"
         );
@@ -26,7 +26,7 @@ export const createJourney = async (
     destination = destination.trim();
 
 
-    if (!helpers.validateString(description)) {
+    if (!helpers.validateString(description, "description")) {
         throw helpers.inputError(
             "Description must be a non-empty string"
         );
@@ -37,7 +37,7 @@ export const createJourney = async (
         throw helpers.inputError("Hashtags must be an array");
     }
     hashtags = hashtags.map(tag => {
-        if (!helpers.validateString(tag)) {
+        if (!helpers.validateString(tag, "hashtag")) {
             throw helpers.inputError("Each hashtag must be a non-empty string");
         }
         return tag.trim();
@@ -79,7 +79,7 @@ export const createJourney = async (
 
 // Get a journey by its ID
 export const getJourneyById = async (journeyId) => {
-    journeyId = helpers.validateObjectId(journeyId);
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
     const journeysCollection = await journeys();
     const journey = await journeysCollection.findOne({ _id: new ObjectId(journeyId) });
     if (!journey) {
@@ -96,7 +96,7 @@ export const getAllJourneys = async () => {
 
 // Get all journeys created by a specific user (most recent first)
 export const getJourneysByUserId = async (userId) => {
-    userId = helpers.validateObjectId(userId);
+    userId = helpers.validateObjectId(userId, "userId");
     const journeysCollection = await journeys();
     const userJourneys = await journeysCollection.find({ userId: new ObjectId(userId) }).sort({ createdOn: -1 }).toArray();
     return userJourneys;
@@ -104,7 +104,7 @@ export const getJourneysByUserId = async (userId) => {
 
 // Update a journey by its ID (partial update)
 export const updateJourneyPatch = async (journeyId, updateData) => {
-    journeyId = helpers.validateObjectId(journeyId);
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
     if (!updateData ||
         typeof updateData !== "object" ||
         Array.isArray(updateData) ||
@@ -115,25 +115,25 @@ export const updateJourneyPatch = async (journeyId, updateData) => {
     }
     const updateFields = {};
     if (Object.hasOwn(updateData, "start")) {
-        if (!helpers.validateString(updateData.start)) {
+        if (!helpers.validateString(updateData.start, "start")) {
             throw helpers.inputError("Start must be a non-empty string");
         }
         updateFields.start = updateData.start.trim();
     }
     if (Object.hasOwn(updateData,"destination")) {
-        if (!helpers.validateString(updateData.destination)) {
+        if (!helpers.validateString(updateData.destination, "destination")) {
             throw helpers.inputError("Destination must be a non-empty string");
         }
         updateFields.destination = updateData.destination.trim();
     }
     if (Object.hasOwn(updateData, "description")) {
-        if (!helpers.validateString(updateData.description)) {
+        if (!helpers.validateString(updateData.description, "description")) {
             throw helpers.inputError("Description must be a non-empty string");
         }
         updateFields.description = updateData.description.trim();
     }
     if (Object.hasOwn(updateData,"hashtags")){
-        if (!Array.isArray(updateData.hashtags) || updateData.hashtags.some(tag => !helpers.validateString(tag))) {
+        if (!Array.isArray(updateData.hashtags) || updateData.hashtags.some(tag => !helpers.validateString(tag, "hashtag"))) {
             throw helpers.inputError("Hashtags must be an array of non-empty strings");
         }
         updateFields.hashtags = updateData.hashtags.map(tag => tag.trim());
@@ -156,7 +156,7 @@ export const updateJourneyPatch = async (journeyId, updateData) => {
 
 // Delete a journey by its ID
 export const deleteJourneyById = async (journeyId) => {
-    journeyId = helpers.validateObjectId(journeyId);
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
     const journeysCollection = await journeys();
     const deleteInfo = await journeysCollection.deleteOne({ _id: new ObjectId(journeyId) });
     if (deleteInfo.deletedCount === 0) {
