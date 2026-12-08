@@ -32,8 +32,8 @@
 - [ ] Just change this as you do anything because I don't know how to write this part
 
 ### Frontend
-- [ ] `public/js/create.js`
-- [ ] `public/js/home.js`
+- [ ] `public/js/create.js` (@shilinliu00 - in progress)
+- [ ] `public/js/home.js` (@shilinliu00 - in progress)
 - [ ] `public/js/feed.js`
 - [ ] `public/js/journey.js`
 - [ ] `public/js/map.js`
