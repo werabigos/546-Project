@@ -11,19 +11,19 @@
 - [x] `data/journeys.js` (@Elysian14-tech)
 - [ ] `data/photos.js` (@zackjwilk - in progress)
 - [ ] `data/comments.js` (@zackjwilk - in progress)
-- [ ] `data/mapPoints.js`
-- [x] `data/follows.js` (@shilinliu00)
-- [ ] `data/feed.js` (@shilinliu00)
+- [x] `data/mapPoints.js` (@Elysian14-tech)
+- [x] `data/follows.js` (@shilin)
+- [ ] `data/feed.js` 
 - [ ] `data/search.js` (@zackjwilk - in progress)
 - [ ] `data/timeline.js`
 
 ### Routes
 - [ ] `routes/auth.js` (@sydnar0 - in progress)
 - [X] `routes/users.js` (@werabigos - in progress)
-- [ ] `routes/journeys.js`
+- [ ] `routes/journeys.js` (@Elysian14-tech - in progress)
 - [ ] `routes/photos.js`
 - [ ] `routes/comments.js`
-- [ ] `routes/mapPoints.js`
+- [ ] `routes/mapPoints.js` (@Elysian14-tech - in progress)
 - [ ] `routes/follows.js`(@shilinliu00 - in progress)
 - [ ] `routes/feed.js`(@shilinliu00 - in progress)
 - [X] `routes/index.js` (@werabigos - in progress)
