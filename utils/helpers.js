@@ -8,12 +8,14 @@ import { ObjectId } from "mongodb";
  * @throws {Error} an inputError if something went wrong.
  */
 export const validateString = (string, varName, canBeEmpty=false) => {
-  if (string === null || typeof string === "undefined") 
+    if (string === null || typeof string === "undefined") 
         throw inputError(`'${varName}' cannot be null or undefined`);
     if (typeof string != "string") throw inputError(`${varName} must be of type string!`);
     if (!canBeEmpty) {
         if (string.trim() === "") throw inputError(`'${varName}' cannot be empty after trimming`);
     }
+    
+
 };
 
 /**
@@ -90,4 +92,48 @@ export const formatMDY = (date) => {
     const month = String(date.getMonth()+1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${month}/${day}/${year}`;
+};
+
+/**
+ * Formats a Date object into a timestamp string.
+ * @param {Date} date - The date to be formatted.
+ * @returns {string} Timestamp in YYYY-MM-DD HH:mm:ss format.
+ * @throws {Error} If the date is invalid.
+ */
+export const formatTimestamp = (date) => {
+    if (!(date instanceof Date) || isNaN(date)) throw inputError("Invalid date");
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+};
+
+/**
+ * Validates an array of coordinates.
+ * @param {number[]} coordinates - The coordinates to be validated.
+ * @returns {number[]} The validated coordinates.
+ * @throws {Error} If coordinates are invalid.
+ */
+export const validateCoordinates = (coordinates) => {
+    if (!Array.isArray(coordinates) || coordinates.length !== 2) throw inputError("Coordinates must be an array of two numbers");
+    const [lat, lon] = coordinates;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw inputError("Coordinates must be finite numbers");
+    if (typeof lat !== "number" || lat < -90 || lat > 90) throw inputError("Latitude must be a number between -90 and 90");
+    if (typeof lon !== "number" || lon < -180 || lon > 180) throw inputError("Longitude must be a number between -180 and 180");
+    return coordinates;
+};
+
+export default {
+    matchLettersDigits,
+    checkBetweenRange,
+    validateHexColor,
+    validateObject,
+    formatMDY,
+    formatTimestamp,
+    validateCoordinates,
+    validateString,
+    validateObjectId
 };
