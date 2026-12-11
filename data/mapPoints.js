@@ -1,0 +1,144 @@
+import { helpers } from "../utils/helpers";
+import { journeys} from "../config/mongoCollections";
+import { ObjectId } from "mongodb";
+
+// Add a new map point to a journey
+export const addMapPoints = async (
+    journeyId,
+    coordinates,
+    timestamp=new Date(),
+    description
+    ) => {
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
+    coordinates = helpers.validateCoordinates(coordinates);
+    timestamp = helpers.formatTimestamp(timestamp);
+    if(!helpers.validateString(description, "description", true)){
+        throw helpers.inputError("Description must be a string");
+    }
+    description = description.trim();
+    const newMapPoint = {
+        journeyId: new ObjectId(journeyId),
+        coordinates,
+        timestamp,
+        description,
+        coverPhoto:null,
+        photos:[]
+    };
+    const journeyCollection = await journeys();
+    const insertResult = await journeyCollection.updateOne(
+        { _id: new ObjectId(journeyId) },
+        { $push: { mapPoints: newMapPoint } }
+    );
+    if (insertResult.modifiedCount === 0 || !insertResult.acknowledged ) {
+        throw helpers.inputError("Failed to add map point to the journey");
+    }
+    return newMapPoint;
+}
+
+
+// Update a map point within a journey
+export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
+    mapPointId = helpers.validateObjectId(mapPointId, "mapPointId");
+    if(
+        !updatedFields ||
+        typeof updatedFields !== "object" ||
+        Array.isArray(updatedFields)
+    ){
+        throw helpers.inputError("Invalid updated fields");
+    }
+    const updateData = {};
+    if (Object.hasOwn(updatedFields, "description")) {
+        if (!helpers.validateString(updatedFields.description, "description")) {
+            throw helpers.inputError("Description must be a string");
+        }
+        updateData["mapPoints.$.description"] = updatedFields.description.trim();
+    }
+    if (Object.hasOwn(updatedFields, "coordinates")) {
+        if (!helpers.validateCoordinates(updatedFields.coordinates)) {
+            throw helpers.inputError("Invalid coordinates");
+        }
+        updateData["mapPoints.$.coordinates"] = updatedFields.coordinates;
+    }
+    if( Object.hasOwn(updatedFields, "timestamp")) {
+        if (!helpers.validateTimestamp(updatedFields.timestamp)) {
+            throw helpers.inputError("Invalid timestamp");
+        }
+        updateData["mapPoints.$.timestamp"] = updatedFields.timestamp;
+    }
+    if (Object.keys(updateData).length === 0) {
+        throw helpers.inputError("No valid fields to update");
+    }
+    const journeyCollection = await journeys();
+    const updateResult = await journeyCollection.updateOne(
+    {
+        _id: new ObjectId(journeyId),
+        "mapPoints._id": new ObjectId(mapPointId)
+    },
+    {
+        $set: updateData
+    }
+);
+    if (updateResult.matchedCount === 0 || !updateResult.acknowledged) {
+        throw helpers.inputError("Failed to update map point");
+    }
+    return true;
+}
+
+// Remove a map point from a journey
+export const removeMapPoint = async (journeyId, mapPointId) => {
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
+    mapPointId = helpers.validateObjectId(mapPointId, "mapPointId");
+    const journeyCollection = await journeys();
+    const updateResult = await journeyCollection.updateOne(
+        { _id: new ObjectId(journeyId) },
+        { $pull: { mapPoints: { _id: new ObjectId(mapPointId) } } }
+    );
+    if (updateResult.modifiedCount === 0 || !updateResult.acknowledged) {
+        throw helpers.inputError("Failed to remove map point from the journey");
+    }
+    return true;
+};
+
+// Get all map points for a specific journey
+export const getAllMapPoints = async (journeyId) => {
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
+    const journeyCollection = await journeys();
+    const journey = await journeyCollection.findOne({ _id: new ObjectId(journeyId) });
+    if (!journey) {
+        throw helpers.inputError("Journey not found");
+    }
+    return journey.mapPoints || [];
+};
+
+// Get a specific map point by its ID within a journey
+export const getMapPointById = async (journeyId, mapPointId) => {
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
+    mapPointId = helpers.validateObjectId(mapPointId, "mapPointId");
+    const journeyCollection = await journeys();
+    const journey = await journeyCollection.findOne({ _id: new ObjectId(journeyId) });
+    if (!journey) {
+        throw helpers.inputError("Journey not found");
+    }
+    const mapPoint = (journey.mapPoints || []).find(mp => mp._id.toString() === mapPointId);
+    if (!mapPoint) {
+        throw helpers.inputError("Map point not found");
+    }
+    return mapPoint;
+};
+
+
+export default{
+    addMapPoints,
+    updateMapPoint,
+    removeMapPoint,
+    getAllMapPoints,
+    getMapPointById
+}
+
+
+
+
+
+
+

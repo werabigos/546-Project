@@ -67,7 +67,7 @@ export const createJourney = async (
         { _id: new ObjectId(userId) },
         {
         $addToSet: {
-            createdJourneys: insertInfo.insertedId.toString()
+            createdJourneys: insertInfo.insertedId
         }
     }
     );

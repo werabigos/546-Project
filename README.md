@@ -11,7 +11,7 @@
 - [x] `data/journeys.js` (@Elysian14-tech)
 - [ ] `data/photos.js` (@zackjwilk - in progress)
 - [ ] `data/comments.js` (@zackjwilk - in progress)
-- [ ] `data/mapPoints.js`
+- [x] `data/mapPoints.js` (@Elysian14-tech)
 - [x] `data/follows.js` (@shilin)
 - [ ] `data/feed.js` 
 - [ ] `data/search.js` (@zackjwilk - in progress)
