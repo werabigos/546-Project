@@ -20,22 +20,22 @@
 ### Routes
 - [ ] `routes/auth.js` (@sydnar0 - in progress)
 - [X] `routes/users.js` (@werabigos - in progress)
-- [ ] `routes/journeys.js`
+- [ ] `routes/journeys.js` (@Elysian14-tech - in progress)
 - [ ] `routes/photos.js`
 - [ ] `routes/comments.js`
-- [ ] `routes/mapPoints.js`
-- [ ] `routes/follows.js`
-- [ ] `routes/feed.js`
+- [ ] `routes/mapPoints.js` (@Elysian14-tech - in progress)
+- [ ] `routes/follows.js`(@shilinliu00 - in progress)
+- [ ] `routes/feed.js`(@shilinliu00 - in progress)
 - [X] `routes/index.js` (@werabigos - in progress)
 
 ### Photos and location
 - [ ] Just change this as you do anything because I don't know how to write this part
 
 ### Frontend
-- [ ] `public/js/create.js`
-- [ ] `public/js/home.js`
-- [ ] `public/js/feed.js`
-- [ ] `public/js/journey.js`
+- [ ] `public/js/create.js` (@shilinliu00 - in progress)
+- [ ] `public/js/home.js` (@shilinliu00 - in progress)
+- [ ] `public/js/feed.js` 
+- [ ] `public/js/journey.js` (@Elysian14-tech - in progress)
 - [ ] `public/js/map.js`
 - [ ] `views/error.handlebars` (@sydnar0 - in progress)
 - [ ] `views/home.handlebars` (@sydnar0 - in progress)
