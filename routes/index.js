@@ -1,4 +1,5 @@
 import authRoutes from './auth.js';
+import journeyRoutes from './journeys.js';
 
 /**
  *  So the setup will be:
@@ -9,6 +10,7 @@ import authRoutes from './auth.js';
 
 const constructorMethod = (app) => {
   app.use('/', authRoutes);
+  app.use('/journeys', journeyRoutes);
 
   app.use(/(.*)/, (req, res) => {
     return res.status(404).render('error', {
@@ -18,5 +20,4 @@ const constructorMethod = (app) => {
     });
   });
 };
-
 export default constructorMethod;

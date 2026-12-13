@@ -1,6 +1,7 @@
 import { helpers } from "../utils/helpers";
 import { journeys,users} from "../config/mongoCollections";
 import { ObjectId } from "mongodb";
+import e from "express";
 
 // Create a new journey for a user
 export const createJourney = async (
@@ -11,14 +12,14 @@ export const createJourney = async (
     hashtags = [],
 ) => {
     userId = helpers.validateObjectId(userId, "userId");
-    if (!helpers.validateString(start, "start")) {
+    if (helpers.validateString(start, "start")) {
     throw helpers.inputError(
         "Start location must be a non-empty string"
         );
     }
     start = start.trim();
     
-    if (!helpers.validateString(destination, "destination")) {
+    if (helpers.validateString(destination, "destination")) {
         throw helpers.inputError(
             "Destination must be a non-empty string"
         );
@@ -26,7 +27,7 @@ export const createJourney = async (
     destination = destination.trim();
 
 
-    if (!helpers.validateString(description, "description")) {
+    if (helpers.validateString(description, "description")) {
         throw helpers.inputError(
             "Description must be a non-empty string"
         );
@@ -37,7 +38,7 @@ export const createJourney = async (
         throw helpers.inputError("Hashtags must be an array");
     }
     hashtags = hashtags.map(tag => {
-        if (!helpers.validateString(tag, "hashtag")) {
+        if (helpers.validateString(tag, "hashtag")) {
             throw helpers.inputError("Each hashtag must be a non-empty string");
         }
         return tag.trim();
@@ -83,7 +84,9 @@ export const getJourneyById = async (journeyId) => {
     const journeysCollection = await journeys();
     const journey = await journeysCollection.findOne({ _id: new ObjectId(journeyId) });
     if (!journey) {
-        throw helpers.inputError("Journey not found");
+        const error = new Error("Journey not found");
+        error.status = 404;
+        throw error;
     }
     return journey;
 };
@@ -149,8 +152,11 @@ export const updateJourneyPatch = async (journeyId, updateData) => {
     );
     
     if (!updateInfo) {
-        throw helpers.inputError("Could not update journey");
+    const error = new Error("Journey not found");
+    error.status = 404;
+    throw error;
     }
+
     return updateInfo;
 }
 
@@ -158,11 +164,33 @@ export const updateJourneyPatch = async (journeyId, updateData) => {
 export const deleteJourneyById = async (journeyId) => {
     journeyId = helpers.validateObjectId(journeyId, "journeyId");
     const journeysCollection = await journeys();
+    const usersCollection = await users();
     const deleteInfo = await journeysCollection.deleteOne({ _id: new ObjectId(journeyId) });
-    if (deleteInfo.deletedCount === 0) {
-        throw helpers.inputError("Could not delete journey");
+    if(!deleteInfo.acknowledged){
+        throw new Error("Failed to delete journey");
     }
-    return {...deleteInfo, deleted:true};
+    if (deleteInfo.deletedCount === 0) {
+        const error = new Error("Journey not found");
+        error.status = 404;
+        throw error;
+    }
+    await usersCollection.updateOne(
+    { _id: deleteInfo.userId },
+    {
+        $pull: {
+            createdJourneys: journeyId
+        }
+    }
+);
+    await usersCollection.updateMany(
+        { likedJourneys: journeyId },
+        {
+            $pull: {
+                likedJourneys: journeyId
+            }
+        }
+    );
+    return { deleted:true};
 }
 
 
