@@ -34,3 +34,16 @@ export const requireAuthentication = (req, res, next) => {
   if (user) next();
   else return res.redirect('/signin');
 };
+
+
+
+/* 
+ * Middleware to set the page style for specific routes.
+ * Usage:
+ *   app.use(setPageStyle('auth', ['/register', '/signin']));
+ */
+export const setPageStyle = (style) => (req, res, next) => {
+  res.locals.pageStyle = style;
+  next();
+};
+
