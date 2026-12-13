@@ -13,7 +13,7 @@
 - [ ] `data/comments.js` (@zackjwilk - in progress)
 - [x] `data/mapPoints.js` (@Elysian14-tech)
 - [x] `data/follows.js` (@shilin)
-- [ ] `data/feed.js` 
+- [ ] `data/feed.js` (@zackjwilk - in progress)
 - [ ] `data/search.js` (@zackjwilk - in progress)
 - [ ] `data/timeline.js`
 
@@ -22,7 +22,7 @@
 - [X] `routes/users.js` (@werabigos - in progress)
 - [ ] `routes/journeys.js` (@Elysian14-tech - in progress)
 - [ ] `routes/photos.js`
-- [ ] `routes/comments.js`
+- [ ] `routes/comments.js` (@zackjwilk - in progress)
 - [ ] `routes/mapPoints.js` (@Elysian14-tech - in progress)
 - [ ] `routes/follows.js`(@shilinliu00 - in progress)
 - [ ] `routes/feed.js`(@shilinliu00 - in progress)
