@@ -34,7 +34,7 @@
 ### Frontend
 - [ ] `public/js/create.js` (@shilinliu00 - in progress)
 - [ ] `public/js/home.js` (@shilinliu00 - in progress)
-- [ ] `public/js/feed.js` 
+- [ ] `public/js/feed.js` (@zackjwilk - in progress)
 - [ ] `public/js/journey.js` (@Elysian14-tech - in progress)
 - [ ] `public/js/map.js`
 - [ ] `views/error.handlebars` (@sydnar0 - in progress)
