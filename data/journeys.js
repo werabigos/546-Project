@@ -1,7 +1,6 @@
-import { helpers } from "../utils/helpers";
-import { journeys,users} from "../config/mongoCollections";
+import * as helpers from "../utils/helpers.js";
+import { journeys, users } from "../config/mongoCollections.js";
 import { ObjectId } from "mongodb";
-import e from "express";
 
 // Create a new journey for a user
 export const createJourney = async (
@@ -68,7 +67,7 @@ export const createJourney = async (
         { _id: new ObjectId(userId) },
         {
         $addToSet: {
-            createdJourneys: insertInfo.insertedId
+            createdJourneys: insertInfo.insertedId.toString()
         }
     }
     );
@@ -118,29 +117,34 @@ export const updateJourneyPatch = async (journeyId, updateData) => {
     }
     const updateFields = {};
     if (Object.hasOwn(updateData, "start")) {
-        if (!helpers.validateString(updateData.start, "start")) {
+        if (helpers.validateString(updateData.start, "start")) {
             throw helpers.inputError("Start must be a non-empty string");
         }
         updateFields.start = updateData.start.trim();
     }
     if (Object.hasOwn(updateData,"destination")) {
-        if (!helpers.validateString(updateData.destination, "destination")) {
+        if (helpers.validateString(updateData.destination, "destination")) {
             throw helpers.inputError("Destination must be a non-empty string");
         }
         updateFields.destination = updateData.destination.trim();
     }
     if (Object.hasOwn(updateData, "description")) {
-        if (!helpers.validateString(updateData.description, "description")) {
+        if (helpers.validateString(updateData.description, "description")) {
             throw helpers.inputError("Description must be a non-empty string");
         }
         updateFields.description = updateData.description.trim();
     }
-    if (Object.hasOwn(updateData,"hashtags")){
-        if (!Array.isArray(updateData.hashtags) || updateData.hashtags.some(tag => !helpers.validateString(tag, "hashtag"))) {
-            throw helpers.inputError("Hashtags must be an array of non-empty strings");
-        }
-        updateFields.hashtags = updateData.hashtags.map(tag => tag.trim());
+    if (Object.hasOwn(updateData, "hashtags")) {
+    if (!Array.isArray(updateData.hashtags)) {
+        throw helpers.inputError(
+            "Hashtags must be an array"
+        );
     }
+    updateFields.hashtags = updateData.hashtags.map(tag => {
+        helpers.validateString(tag, "hashtag");
+        return tag.trim();
+    });
+}
     if (Object.keys(updateFields).length === 0) {
         throw helpers.inputError("No valid fields to update");
     }
@@ -165,7 +169,7 @@ export const deleteJourneyById = async (journeyId) => {
     journeyId = helpers.validateObjectId(journeyId, "journeyId");
     const journeysCollection = await journeys();
     const usersCollection = await users();
-    const deleteInfo = await journeysCollection.deleteOne({ _id: new ObjectId(journeyId) });
+    const deleteInfo = await journeysCollection.findOneAndDelete({ _id: new ObjectId(journeyId) });
     if(!deleteInfo.acknowledged){
         throw new Error("Failed to delete journey");
     }
@@ -192,6 +196,102 @@ export const deleteJourneyById = async (journeyId) => {
     );
     return { deleted:true};
 }
+// Like a journey for a specific user
+export const likeJourney = async (userId, journeyId) => {
+    userId = helpers.validateObjectId(userId, "userId");
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
+    const isLiked = await isLikedJourneyByUser(userId, journeyId);
+    if (isLiked) {
+        const error = new Error("You have already liked this journey");
+        error.status = 409;
+        throw error;
+    }
+    const usersCollection = await users();
+    const journeysCollection = await journeys();
+    const updateResult = await usersCollection.updateOne(
+        { _id: new ObjectId(userId) },
+        { $addToSet: { likedJourneys: journeyId } }
+    );
+    if (updateResult.matchedCount === 0) {
+    const error = new Error("User not found");
+    error.status = 404;
+    throw error;
+    }
+
+    if (updateResult.modifiedCount === 0) {
+        const error = new Error("Journey already liked");
+        error.status = 409;
+        throw error;
+    }
+    const updatedJourney = await journeysCollection.findOneAndUpdate(
+    { _id: new ObjectId(journeyId) },
+    {
+        $inc: {
+            likesCount: 1
+        }
+    },
+    { returnDocument: "after" }
+    );
+    return {
+    liked: true,
+    likesCount: updatedJourney.likesCount
+    };
+};
+
+// Unlike a journey for a specific user
+export const unlikeJourney = async (userId, journeyId) => {
+    userId = helpers.validateObjectId(userId, "userId");
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
+    const usersCollection = await users();
+    const journeysCollection = await journeys();
+    const updateResult = await usersCollection.updateOne(
+        { _id: new ObjectId(userId) },
+        { $pull: { likedJourneys: journeyId } }
+    );
+    if (updateResult.modifiedCount === 0) {
+        const error = new Error("Journey not liked or User not found");
+        error.status = 409;
+        throw error;
+    }
+    const updatedJourney = await journeysCollection.findOneAndUpdate(
+        { _id: new ObjectId(journeyId) },
+        {
+            $inc: {
+                likesCount: -1
+            }
+        },
+        { returnDocument: "after" }
+    );
+    return {
+        liked: false,
+        likesCount: updatedJourney.likesCount
+    };
+};
+
+// Check if a journey is liked by a specific user
+export const isLikedJourneyByUser = async (userId, journeyId) => {
+    userId = helpers.validateObjectId(userId, "userId");
+    journeyId = helpers.validateObjectId(journeyId, "journeyId");
+    const usersCollection = await users();
+    const user = await usersCollection.findOne({ _id: new ObjectId(userId) });
+    if (!user) {
+        throw helpers.inputError("User not found");
+    }
+    return (user.likedJourneys || []).includes(journeyId);
+};
+
+// Get all journeys liked by a specific user
+export const getLikedJourneysByUserId = async (userId) => {
+    userId = helpers.validateObjectId(userId, "userId");
+    const usersCollection = await users();
+    const user = await usersCollection.findOne({ _id: new ObjectId(userId) });
+    if (!user) {
+        throw helpers.inputError("User not found");
+    }
+    return user.likedJourneys || [];
+};
+
+
 
 
 export default {
@@ -200,7 +300,11 @@ export default {
     getJourneysByUserId,
     getAllJourneys,
     updateJourneyPatch,
-    deleteJourneyById
+    deleteJourneyById,
+    likeJourney,
+    unlikeJourney,
+    getLikedJourneysByUserId,
+    isLikedJourneyByUser
 };
 
 

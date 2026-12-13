@@ -12,7 +12,11 @@ router.route("/")
     // Get all journeys
     try{
         const journeys = await journeyData.getAllJourneys();
-        return res.render("journeys", { journeys });
+        return res.render("journeys/journeys", { 
+            title: "Explore Journeys",
+            journeys: journeys,
+            isAuthenticated: Boolean(req.session.user)
+        });
     } catch (e) {
         return res.status(500).render("error", { title: "Error", num: "500", error: e.message });
     }
@@ -25,11 +29,11 @@ router.route("/")
     hashtags} = req.body ?? {};
     let userId = req.session.user._id;
     try{
-        helpers.validateString(start);
+        helpers.validateString(start, "start");
         start = start.trim();
-        helpers.validateString(destination);
+        helpers.validateString(destination, "destination");
         destination = destination.trim();
-        helpers.validateString(description);
+        helpers.validateString(description, "description");
         description = description.trim();
         helpers.validateString(hashtags, "hashtags", true);
 
@@ -58,7 +62,7 @@ router.route("/")
 
 router.route("/create")
     .get(requireAuthentication, (req, res) => {
-        return res.render("createJourney", {
+        return res.render("journeys/createJourney", {
             title: "Create Journey",
             isAuthenticated: true
         });
@@ -77,11 +81,13 @@ router.route("/:journeyId")
         const journey = await journeyData.getJourneyById(journeyId);
         const currentUserId = req.session.user?._id;
         const isOwner = currentUserId === journey.userId.toString();
-        return res.render("journey", { 
+        const isLiked = currentUserId ? await journeyData.isLikedJourneyByUser(currentUserId, journeyId) : false;
+        return res.render("journeys/journey", { 
             title: "Journey Details",
             journey: journey,
             isOwner: isOwner,
-            isAuthenticated: Boolean(req.session.user)
+            isLiked: isLiked,
+            isAuthenticated: Boolean(req.session.user),
         });
     }catch (e) {
         if (e.status === 404) {
@@ -100,14 +106,12 @@ router.route("/:journeyId")
         const updatedJourney = await journeyData.updateJourneyPatch(journeyId, updateData);
         return res.status(200).json(updatedJourney);
     } catch (e) {
-        const status = e.status ?? 500;
-        return res.status(status).render("error",
-            {
-                title: "Error",
-                num: status.toString(),
-                error: status===500? "Internal Server Error" : e.message ?? String(e)
-            }
-        )
+        const status = e.status ?? (e.isInputError ? 400 : 500);
+        return res.status(status).json({
+            error: status === 500
+                ? "Internal Server Error"
+                : e.message
+});
     }
 
   })
@@ -120,14 +124,12 @@ router.route("/:journeyId")
             journeyId: journeyId
          });
     } catch (e) {
-        const status = e.status ?? 500;
-        return res.status(status).render("error",
-            {
-                title: "Error",
-                num: status.toString(),
-                error: status===500? "Internal Server Error" : e.message ?? String(e)
-            }
-        )
+        const status = e.status ?? (e.isInputError ? 400 : 500);
+        return res.status(status).json({
+            error: status === 500
+                ? "Internal Server Error"
+                : e.message
+        });
     }
 
 
@@ -137,7 +139,7 @@ router.route("/:journeyId/edit")
         requireAuthentication,
         requireJourneyOwnership,
         (req, res) => {
-            return res.render("editJourney", {
+            return res.render("journeys/editJourney", {
                 title: "Edit Journey",
                 journey: req.journey,
                 isOwner: true,
@@ -145,26 +147,37 @@ router.route("/:journeyId/edit")
             });
         }
     );
-router.route("/user/:userId")
-  .get(async (req, res) => {
-    // Get journeys created by a specific user
-    let userId = req.params.userId;
-    try {
-        userId = helpers.validateObjectId(userId);
-    } catch (e) {
-        return res.status(400).render("error", { title: "Error", num: "400", error: e.message ?? String(e) });
-    }
-    const currentUserId = req.session.user?._id;
-    const isOwner = currentUserId === userId;
-  });
 router.route("/:journeyId/like")
-  .post(async (req, res) => {
+  .post(requireAuthentication,async (req, res) => {
     // Like a journey
+    const journeyId = req.params.journeyId;
+    const userId = req.session.user?._id;
+    try{
+        const result = await journeyData.likeJourney(userId, journeyId);
+        return res.status(200).json(result);
+
+    }catch(e){
+        const status = e.status ?? (e.isInputError ? 400 : 500);
+        return res.status(status).json({
+            error: status === 500 ? "Internal Server Error" : e.message
+        });
+    }
+
 
   })
-  .delete(async (req, res) => {
+  .delete(requireAuthentication,async (req, res) => {
     // Unlike a journey
-
+    const journeyId = req.params.journeyId;
+    const userId = req.session.user?._id;
+    try{
+        const result = await journeyData.unlikeJourney(userId,journeyId);
+        return res.status(200).json(result);
+    }catch(e){
+        const status = e.status ?? (e.isInputError ? 400 : 500);
+        return res.status(status).json({
+            error: status === 500 ? "Internal Server Error" : e.message
+        });
+    }
   });
 
 

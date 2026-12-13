@@ -1,22 +1,23 @@
-import { helpers } from "../utils/helpers";
-import { journeys} from "../config/mongoCollections";
+import { helpers } from "../utils/helpers.js";
+import { journeys} from "../config/mongoCollections.js";
 import { ObjectId } from "mongodb";
 
 // Add a new map point to a journey
 export const addMapPoints = async (
     journeyId,
     coordinates,
-    timestamp=new Date(),
-    description
+    description,
+    timestamp=new Date()
     ) => {
     journeyId = helpers.validateObjectId(journeyId, "journeyId");
     coordinates = helpers.validateCoordinates(coordinates);
     timestamp = helpers.formatTimestamp(timestamp);
-    if(!helpers.validateString(description, "description", true)){
+    if(helpers.validateString(description, "description", true)){
         throw helpers.inputError("Description must be a string");
     }
     description = description.trim();
     const newMapPoint = {
+        _id: new ObjectId(),
         journeyId: new ObjectId(journeyId),
         coordinates,
         timestamp,
@@ -49,7 +50,7 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
     }
     const updateData = {};
     if (Object.hasOwn(updatedFields, "description")) {
-        if (!helpers.validateString(updatedFields.description, "description")) {
+        if (helpers.validateString(updatedFields.description, "description")) {
             throw helpers.inputError("Description must be a string");
         }
         updateData["mapPoints.$.description"] = updatedFields.description.trim();
@@ -61,7 +62,7 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
         updateData["mapPoints.$.coordinates"] = updatedFields.coordinates;
     }
     if( Object.hasOwn(updatedFields, "timestamp")) {
-        if (!helpers.validateTimestamp(updatedFields.timestamp)) {
+        if (!helpers.formatTimestamp(updatedFields.timestamp)) {
             throw helpers.inputError("Invalid timestamp");
         }
         updateData["mapPoints.$.timestamp"] = updatedFields.timestamp;

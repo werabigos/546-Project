@@ -1,5 +1,5 @@
-import journeysData from "./data/journeys";
-import helpers from "./utils/helpers";
+import journeysData from "./data/journeys.js";
+import helpers from "./utils/helpers.js";
 
 // Runs for every application-route request and logs:
 // - new Date().toUTCString()
