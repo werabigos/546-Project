@@ -1,0 +1,147 @@
+/*
+Styles for authentication pages:
+
+/register
+/signin
+
+TODO:
+Change color
+Change font
+Add images background images?
+
+*/
+
+[hidden] {
+  display: none !important;
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.top-bar {
+  width: 250px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.top-bar .back-btn {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.top-bar a[href="/"] {
+  grid-column: 2;
+}
+
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.auth-panel form div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.auth-panel .step {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-panel .step > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.auth-panel .step input {
+  grid-column: 1 / -1;
+}
+
+.auth-panel label {
+  text-align: left;
+}
+
+.auth-panel input,
+.auth-panel button {
+  width: 250px;
+  height: 36px;
+  border-radius: 4px;
+  border: none;
+  box-sizing: border-box;
+}
+
+.auth-panel input {
+  background: #f0f1f4;
+  padding: 0 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.auth-panel input::placeholder {
+  color: #888;
+}
+
+.auth-panel input.invalid {
+  border: 1px solid #d93025;
+}
+
+.auth-panel button {
+  display: block;
+  margin-top: 0.3rem;
+  background: #000;
+  color: #fff;
+}
+
+.field-status {
+  color: #d93025;
+  font-size: 0.85rem;
+}
+
+.pass-rules {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  width: 250px;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.pass-rules li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.pass-rules li::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #9ca3af;
+  box-sizing: border-box;
+}
+
+.pass-rules li.met::before {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+a {
+  color: #000;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
