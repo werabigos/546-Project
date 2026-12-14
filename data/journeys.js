@@ -170,10 +170,7 @@ export const deleteJourneyById = async (journeyId) => {
     const journeysCollection = await journeys();
     const usersCollection = await users();
     const deleteInfo = await journeysCollection.findOneAndDelete({ _id: new ObjectId(journeyId) });
-    if(!deleteInfo.acknowledged){
-        throw new Error("Failed to delete journey");
-    }
-    if (deleteInfo.deletedCount === 0) {
+    if (!deleteInfo) {
         const error = new Error("Journey not found");
         error.status = 404;
         throw error;
@@ -232,6 +229,15 @@ export const likeJourney = async (userId, journeyId) => {
     },
     { returnDocument: "after" }
     );
+    if (!updatedJourney) {
+        await usersCollection.updateOne(
+            { _id: new ObjectId(userId) },
+            { $pull: { likedJourneys: journeyId } }
+        );
+        const error = new Error("Journey not found");
+        error.status = 404;
+        throw error;
+    }
     return {
     liked: true,
     likesCount: updatedJourney.likesCount
@@ -248,6 +254,11 @@ export const unlikeJourney = async (userId, journeyId) => {
         { _id: new ObjectId(userId) },
         { $pull: { likedJourneys: journeyId } }
     );
+    if (updateResult.matchedCount === 0) {
+        const error = new Error("User not found");
+        error.status = 404;
+        throw error;
+    }
     if (updateResult.modifiedCount === 0) {
         const error = new Error("Journey not liked or User not found");
         error.status = 409;
@@ -262,6 +273,11 @@ export const unlikeJourney = async (userId, journeyId) => {
         },
         { returnDocument: "after" }
     );
+    if (!updatedJourney) {
+        const error = new Error("Journey not found");
+        error.status = 404;
+        throw error;
+    }
     return {
         liked: false,
         likesCount: updatedJourney.likesCount
@@ -275,7 +291,9 @@ export const isLikedJourneyByUser = async (userId, journeyId) => {
     const usersCollection = await users();
     const user = await usersCollection.findOne({ _id: new ObjectId(userId) });
     if (!user) {
-        throw helpers.inputError("User not found");
+        const error = new Error("User not found");
+        error.status = 404;
+        throw error;
     }
     return (user.likedJourneys || []).includes(journeyId);
 };
@@ -286,7 +304,9 @@ export const getLikedJourneysByUserId = async (userId) => {
     const usersCollection = await users();
     const user = await usersCollection.findOne({ _id: new ObjectId(userId) });
     if (!user) {
-        throw helpers.inputError("User not found");
+        const error = new Error("User not found");
+        error.status = 404;
+        throw error;
     }
     return user.likedJourneys || [];
 };

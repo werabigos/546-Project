@@ -28,6 +28,11 @@ router.route("/")
     .post(requireAuthentication,requireJourneyOwnership, async (req, res) => {
         // Add a map point
         try{
+            if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+                return res.status(400).json({
+                    error: "Invalid request body"
+                });
+            }
             const journeyId = req.params.journeyId;
             const { coordinates, timestamp, description } = req.body;
             const newMapPoint = await mapPointsData.addMapPoints(journeyId, coordinates, timestamp, description);
@@ -103,5 +108,4 @@ router.route("/:mapPointId")
             });
         }
     });
-
 export default router;

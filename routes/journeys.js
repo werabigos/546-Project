@@ -55,14 +55,18 @@ router.route("/")
             hashtags)
         return res.redirect(`/journeys/${newJourney._id}`);
     } catch (e) {
-        return res.status(500).render("error", { title: "Error", num: "500", error: e.message });
+        const status = e.status ?? (e.isInputError ? 400 : 500);
+        return res.status(status).render(
+            "error",
+            { title: "Error", num: status.toString(), error: status === 500 ? "Internal Server Error" : e.message }
+        )
     }
     
   });
 
 router.route("/create")
     .get(requireAuthentication, (req, res) => {
-        return res.render("journeys/createJourney", {
+        return res.render("journeys/createJourneys", {
             title: "Create Journey",
             isAuthenticated: true
         });
