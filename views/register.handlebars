@@ -1,36 +1,52 @@
+<div class="auth-page">
+    <div class="auth-panel">
+        <div class="top-bar">
+            <a href="'#'" class="back-btn" hidden>Back</a>
+            <a href="/">Home</a>
+        </div>
 
-{{#if missingKeys}}
-    <p>User is missing the following fields:</p>
-    <ul>
-        {{#each missingKeys}}
-            <li>{{this}}</li>
-        {{/each}}
-    </ul>
-{{/if}}
+        {{#if missingKeys}}
+            <p>User is missing the following fields:</p>
+            <ul>
+                {{#each missingKeys}}
+                    <li>{{this}}</li>
+                {{/each}}
+            </ul>
+        {{/if}}
 
-<div id="error" {{#unless error}}hidden{{/unless}}>{{#if num}}{{num}}: {{/if}}{{error}}</div>
+        <div id="error" {{#unless error}}hidden{{/unless}}>{{#if num}}{{num}}: {{/if}}{{error}}</div>
 
-<form name="registration-form" id="registration-form" action="/register" method="POST">
-    <label for="username">Username</label>
-    <input type="text" name="username" id="username">
+        <form name="registration-form" id="registration-form" action="/register" method="POST">
+            <div class="step">
+                <div>
+                    <label for="username">Username</label>
+                    <input type="text" name="username" id="username">
+                </div>
+                <button type="button" class="next-btn">Next</button>
+            </div>
 
-    <label for="email">Email</label>
-    <input type="text" name="email" id="email">
+            <div class="step" hidden>
+                <div>
+                    <label for="password">Password</label>
+                    <input type="password" name="password" id="password">
+                </div>
 
-    <label for="password">Password</label>
-    <input type="password" name="password" id="password">
+                <div>
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" name="confirmPassword" id="confirmPassword">
+                </div>
 
-    <label for="confirmPassword">Confirm Password</label>
-    <input type="password" name="confirmPassword" id="confirmPassword">
+                <ul class="pass-rules">
+                    <li data-rule="length">At least 8 characters</li>
+                    <li data-rule="uppercase">At least one uppercase letter</li>
+                    <li data-rule="number">At least one number</li>
+                    <li data-rule="special">At least one special character</li>
+                </ul>
 
-    <label for="backgroundColor">Background Color</label>
-    <input type="color" name="backgroundColor" id="backgroundColor">
+                <button type="submit" name="submitButton" id="submitButton">Submit</button>
+            </div>
+        </form>
 
-    <label for="textColor">Text Color</label>
-    <input type="color" name="textColor" id="textColor">
-
-    <button type="submit" name="submitButton" id="submitButton">Submit</button>
-</form>
-
-<a href="/signin">Already have an account? Click here to sign in</a>
-<a href="/">Home</a>
+        <p>Already have an account? <a href="/signin">Sign in</a></p>
+    </div>
+</div>

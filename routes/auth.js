@@ -7,13 +7,17 @@
 
 import {createUser, authenticateUser} from '../data/users.js';
 import * as helpers from '../utils/helpers.js';
-import {redirectIfAuthenticated, requireAuthentication} from '../middleware.js';
+import {redirectIfAuthenticated, requireAuthentication, setPageStyle} from '../middleware.js';
 
 // external
 import {Router} from 'express';
 
 // create router
 const router = Router();
+
+
+// Apply the 'auth' page style to the /register and /signin routes
+router.use(['/register', '/signin'], setPageStyle('auth'));
 
 // somewhat helpful
 const checkPasswordFormatting = (password, varName) => {
@@ -65,7 +69,7 @@ router
   .post(redirectIfAuthenticated, async (req, res) => {
     // check that the req.body actually exists first
     const newUser = req.body ?? {};
-    const KEYS = ['username', 'email', 'password', 'confirmPassword',
+    const KEYS = ['username', 'password', 'confirmPassword',
                   'backgroundColor', 'textColor'];
     // handle missing fields from request body
     const missingKeys = KEYS.filter((k) => !Object.prototype.hasOwnProperty.call(newUser, k));
@@ -74,7 +78,6 @@ router
 
     // create field variables
     let username = newUser.username;
-    let email = newUser.email;
     let password = newUser.password;
     let confirmPassword = newUser.confirmPassword;
     let backgroundColor = newUser.backgroundColor;
@@ -116,7 +119,6 @@ router
       // pass the new user's fields to createUser
       const createUserResult = await createUser(
         username,
-        email,
         password,
         displayPreferences
       );
@@ -125,7 +127,7 @@ router
       else return res.status(400).render('register', {title: 'Register', num: '400', error: 'could not create new user'});
     } catch (e) {
       // catch any stray thrown strings from the try body
-      if (typeof e === helpers.inputError) return res.status(400).render('register', {title: 'Register', num: '400', error: e});
+      if (e.isInputError) return res.status(400).render('register', {title: 'Register', num: '400', error: e.message});
       return res.status(500).render('error', {title: 'Error', num: '500', error: `Internal server error`});
     }
   });
@@ -167,27 +169,11 @@ router
       }
     } catch (e) {
       // catch thrown string errors (e.g. username/password incorrect)
-      if (typeof e === helpers.inputError) return res.status(400).render('signin', {title: 'Sign In', num: '400', error: e});
+      if (e.isInputError) return res.status(400).render('signin', {title: 'Sign In', num: '400', error: e.message});
       return res.status(500).render('error', {title: 'Error', num: '500', error: 'Internal server error'});
     }
   });
 
-// GET /profile uses requireAuthentication.
-router.route('/profile').get(requireAuthentication, async (req, res) => {
-  const user = req.session.user;
-  if (!user) return res.redirect('/');
-  try {
-    res.render('profile', {
-      title: 'Profile',
-      isAuthenticated: true,
-      displayPreferences: user.displayPreferences,
-      createdOn: helpers.formatMDY(new Date(user.createdOn)),
-      username: user.username
-    });
-  } catch (e) {
-    return res.status(500).render('error', {title: 'Error', num: '500', error: 'Internal server error'});
-  }
-});
 
 // GET /signout uses requireAuthentication.
 router.route('/signout').get(requireAuthentication, async (req, res) => {

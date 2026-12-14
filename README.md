@@ -9,12 +9,12 @@
 ### Data layer
 - [x] `data/users.js` (@werabigos - in progress)
 - [x] `data/journeys.js` (@Elysian14-tech)
-- [ ] `data/photos.js` (@zackjwilk - in progress)
-- [ ] `data/comments.js` (@zackjwilk - in progress)
+- [x] `data/photos.js` (@zackjwilk - in progress)
+- [x] `data/comments.js` (@zackjwilk - in progress)
 - [x] `data/mapPoints.js` (@Elysian14-tech)
 - [x] `data/follows.js` (@shilin)
-- [ ] `data/feed.js` (@zackjwilk - in progress)
-- [ ] `data/search.js` (@zackjwilk - in progress)
+- [x] `data/feed.js` (@zackjwilk - in progress)
+- [x] `data/search.js` (@zackjwilk - in progress)
 - [ ] `data/timeline.js` (@sydnar0 - in progress)
 
 ### Routes
@@ -22,7 +22,7 @@
 - [X] `routes/users.js` (@werabigos - in progress)
 - [ ] `routes/journeys.js` (@Elysian14-tech - in progress)
 - [ ] `routes/photos.js` (@sydnar0 - in progress)
-- [ ] `routes/comments.js` (@zackjwilk - in progress)
+- [x] `routes/comments.js` (@zackjwilk - in progress)
 - [ ] `routes/mapPoints.js` (@Elysian14-tech - in progress)
 - [ ] `routes/follows.js`(@shilinliu00 - in progress)
 - [ ] `routes/feed.js`(@shilinliu00 - in progress)
@@ -34,7 +34,7 @@
 ### Frontend
 - [ ] `public/js/create.js` (@shilinliu00 - in progress)
 - [ ] `public/js/home.js` (@shilinliu00 - in progress)
-- [ ] `public/js/feed.js` 
+- [ ] `public/js/feed.js` (@zackjwilk - in progress)
 - [ ] `public/js/journey.js` (@Elysian14-tech - in progress)
 - [ ] `public/js/map.js`
 - [ ] `views/error.handlebars` (@sydnar0 - in progress)
