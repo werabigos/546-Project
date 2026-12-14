@@ -46,12 +46,62 @@ router.route("/")
 router.route("/:mapPointId")
     .get(requireAuthentication,requireJourneyOwnership, async (req, res) => {
         // Get a specific map point
-    })
+        try{
+            const journeyId = req.params.journeyId;
+            const mapPointId = req.params.mapPointId;
+            const mapPoint = await mapPointsData.getMapPointById(journeyId,mapPointId);
+            return res.status(200).json(mapPoint);
+        }catch(e){
+            const status = e.status ?? (e.isInputError ? 400 : 500);
+            return res.status(status).json({
+                error:status===500
+                ? "Internal Server error"
+                : e.message
+            });
+        }
+        })
     .patch(requireAuthentication,requireJourneyOwnership, async (req, res) => {
         // Update a map point
+        
+        try{
+            const journeyId = req.params.journeyId;
+            const mapPointId = req.params.mapPointId;
+            if (
+                !req.body ||
+                typeof req.body !== "object" ||
+                Array.isArray(req.body)
+            ) {
+                return res.status(400).json({
+                    error: "Invalid request body"
+                });
+            }
+            const {description, coordinates, timestamp} = req.body;
+            const updatedMapPoint = await mapPointsData.updateMapPoint(journeyId, mapPointId, {description, coordinates, timestamp});
+            return res.status(200).json(updatedMapPoint);
+        }catch(e){
+            const status = e.status ?? (e.isInputError ? 400 : 500);
+            return res.status(status).json({
+                error:status===500
+                ? "Internal Server error"
+                : e.message
+            });
+        }
     })
     .delete(requireAuthentication,requireJourneyOwnership, async (req, res) => {
         // Delete a map point
+        try{
+            const journeyId = req.params.journeyId;
+            const mapPointId = req.params.mapPointId;
+            await mapPointsData.removeMapPoint(journeyId,mapPointId);
+            res.status(200).json({ deleted: true });
+        }catch(e){
+            const status = e.status ?? (e.isInputError ? 400 : 500);
+            return res.status(status).json({
+                error:status===500
+                ? "Internal Server error"
+                : e.message
+            });
+        }
     });
 
 export default router;

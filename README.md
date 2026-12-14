@@ -20,7 +20,7 @@
 ### Routes
 - [ ] `routes/auth.js` (@sydnar0 - in progress)
 - [X] `routes/users.js` (@werabigos - in progress)
-- [ ] `routes/journeys.js` (@Elysian14-tech - in progress)
+- [x] `routes/journeys.js` (@Elysian14-tech - in progress)
 - [ ] `routes/photos.js` (@sydnar0 - in progress)
 - [x] `routes/comments.js` (@zackjwilk - in progress)
 - [ ] `routes/mapPoints.js` (@Elysian14-tech - in progress)

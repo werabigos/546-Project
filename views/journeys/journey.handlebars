@@ -31,3 +31,33 @@
         </p>
     {{/if}}
 </div>
+
+<section class="map-points">
+    {{#each journey.mapPoints}}
+        <article class="map-point">
+            <p>Description: {{this.description}}</p>
+            <p>Coordinates: {{this.coordinates}}</p>
+            <p>Timestamp: {{this.timestamp}}</p>
+            <div class="map-point-photos">
+                {{#each this.photos}}
+                    <figure class="photo">
+                        <img src="{{this.imageUrl}}" alt={{this.caption}} loading="lazy">
+                        <figcaption>{{this.caption}}</figcaption>
+                        <p>{{this.timestamp}}</p>
+                    </figure>
+                {{else}}
+                    <p>No photos available.</p>
+                {{/each}}
+            </div>
+            {{#if isOwner}}
+                <button type="button" class="upload-photo">Upload Photo</button>
+                <button type="button" class="delete-photo">Delete Photo</button>
+                <button type="button" class="edit-map-point">Edit Map Point</button>
+                <button type="button" class="delete-map-point">Delete Map Point</button>
+            {{/if}}
+
+        </article>
+    {{else}}
+        <p>No map points available.</p>
+    {{/each}}
+</section>
