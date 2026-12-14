@@ -7,12 +7,15 @@ export const addMapPoints = async (
     journeyId,
     coordinates,
     description,
-    timestamp=new Date()
+    timestamp=null
     ) => {
     journeyId = helpers.validateObjectId(journeyId, "journeyId");
     coordinates = helpers.validateCoordinates(coordinates);
-    timestamp = helpers.formatTimestamp(timestamp);
+    if (timestamp !== null) {
+        timestamp = helpers.formatTimestamp(timestamp);
+    }
     if(helpers.validateString(description, "description", true)){
+        
         throw helpers.inputError("Description must be a string");
     }
     description = description.trim();
@@ -107,7 +110,9 @@ export const getAllMapPoints = async (journeyId) => {
     const journeyCollection = await journeys();
     const journey = await journeyCollection.findOne({ _id: new ObjectId(journeyId) });
     if (!journey) {
-        throw helpers.inputError("Journey not found");
+        const error = new Error("Journey not found");
+        error.status = 404;
+        throw error;
     }
     return journey.mapPoints || [];
 };
