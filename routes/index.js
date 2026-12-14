@@ -1,4 +1,7 @@
 import authRoutes from './auth.js';
+import journeyRoutes from './journeys.js';
+import mapPointsRoutes from './mapPoints.js';
+import photosRoutes from './photos.js';
 
 /**
  *  So the setup will be:
@@ -9,8 +12,11 @@ import authRoutes from './auth.js';
 
 const constructorMethod = (app) => {
   app.use('/', authRoutes);
+  app.use('/journeys', journeyRoutes);
+  app.use("/journeys/:journeyId/mapPoints", mapPointsRoutes);
+  app.use("/journeys/:journeyId/mapPoints/:mapPointId/photos", photosRoutes);
 
-  app.use(/(.*)/, (req, res) => {
+  app.use('*', (req, res) => {
     return res.status(404).render('error', {
       title: 'Error',
       num: '404',
@@ -18,5 +24,4 @@ const constructorMethod = (app) => {
     });
   });
 };
-
 export default constructorMethod;

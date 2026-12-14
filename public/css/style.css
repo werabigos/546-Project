@@ -1,0 +1,44 @@
+.journeys-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.journeys-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.journeys-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.journey-card {
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 20px;
+    overflow-wrap: anywhere;
+}
+
+.journey-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.hashtags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hashtags span {
+    color: #2563eb;
+}
+
+@media (max-width: 400px) {
+    .journeys-container {
+        grid-template-columns: 1fr;
+    }
+}
