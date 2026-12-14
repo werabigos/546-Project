@@ -1,4 +1,4 @@
-import { helpers } from "../utils/helpers.js";
+import helpers  from "../utils/helpers.js";
 import { journeys} from "../config/mongoCollections.js";
 import { ObjectId } from "mongodb";
 
@@ -99,7 +99,9 @@ export const removeMapPoint = async (journeyId, mapPointId) => {
         { $pull: { mapPoints: { _id: new ObjectId(mapPointId) } } }
     );
     if (updateResult.modifiedCount === 0 || !updateResult.acknowledged) {
-        throw helpers.inputError("Failed to remove map point from the journey");
+        const error = new Error("Journey or map point not found");
+        error.status = 404;
+        throw error;
     }
     return true;
 };
@@ -124,11 +126,15 @@ export const getMapPointById = async (journeyId, mapPointId) => {
     const journeyCollection = await journeys();
     const journey = await journeyCollection.findOne({ _id: new ObjectId(journeyId) });
     if (!journey) {
-        throw helpers.inputError("Journey not found");
+        const error = new Error("Journey not found");
+        error.status = 404;
+        throw error;
     }
     const mapPoint = (journey.mapPoints || []).find(mp => mp._id.toString() === mapPointId);
     if (!mapPoint) {
-        throw helpers.inputError("Map point not found");
+        const error = new Error("Map point not found");
+        error.status = 404;
+        throw error;
     }
     return mapPoint;
 };

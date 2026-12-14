@@ -16,7 +16,7 @@ const constructorMethod = (app) => {
   app.use("/journeys/:journeyId/mapPoints", mapPointsRoutes);
   app.use("/journeys/:journeyId/mapPoints/:mapPointId/photos", photosRoutes);
 
-  app.use('*', (req, res) => {
+  app.use( (req, res) => {
     return res.status(404).render('error', {
       title: 'Error',
       num: '404',
