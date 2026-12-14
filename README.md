@@ -23,7 +23,7 @@
 - [x] `routes/journeys.js` (@Elysian14-tech - in progress)
 - [ ] `routes/photos.js` (@sydnar0 - in progress)
 - [x] `routes/comments.js` (@zackjwilk - in progress)
-- [ ] `routes/mapPoints.js` (@Elysian14-tech - in progress)
+- [x] `routes/mapPoints.js` (@Elysian14-tech - in progress)
 - [ ] `routes/follows.js`(@shilinliu00 - in progress)
 - [ ] `routes/feed.js`(@shilinliu00 - in progress)
 - [X] `routes/index.js` (@werabigos - in progress)
@@ -36,7 +36,7 @@
 - [ ] `public/js/home.js` (@shilinliu00 - in progress)
 - [ ] `public/js/feed.js` (@zackjwilk - in progress)
 - [ ] `public/js/journey.js` (@Elysian14-tech - in progress)
-- [ ] `public/js/map.js`
+- [ ] `public/js/map.js` (@Elysian14-tech - in progress)
 - [ ] `views/error.handlebars` (@sydnar0 - in progress)
 - [ ] `views/home.handlebars` (@sydnar0 - in progress)
 - [ ] `views/register.handlebars` (@sydnar0 - in progress)
