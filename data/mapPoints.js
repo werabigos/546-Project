@@ -1,4 +1,4 @@
-import helpers  from "../utils/helpers.js";
+import * as helpers  from "../utils/helpers.js";
 import { journeys} from "../config/mongoCollections.js";
 import { ObjectId } from "mongodb";
 
@@ -14,10 +14,7 @@ export const addMapPoints = async (
     if (timestamp !== null) {
         timestamp = helpers.formatTimestamp(timestamp);
     }
-    if(helpers.validateString(description, "description", true)){
-        
-        throw helpers.inputError("Description must be a string");
-    }
+    helpers.validateString(description, "description", true)
     description = description.trim();
     const newMapPoint = {
         _id: new ObjectId(),
@@ -35,6 +32,11 @@ export const addMapPoints = async (
     );
     if (insertResult.modifiedCount === 0 || !insertResult.acknowledged ) {
         throw helpers.inputError("Failed to add map point to the journey");
+    }
+    if (insertResult.matchedCount === 0) {
+        const error = new Error("Journey not found");
+        error.status = 404;
+        throw error;
     }
     return newMapPoint;
 }
@@ -83,8 +85,13 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
         $set: updateData
     }
 );
-    if (updateResult.matchedCount === 0 || !updateResult.acknowledged) {
+    if (updateResult.modifiedCount === 0 || !updateResult.acknowledged) {
         throw helpers.inputError("Failed to update map point");
+    }
+    if (updateResult.matchedCount === 0) {
+        const error = new Error("Journey or map point not found");
+        error.status = 404;
+        throw error;
     }
     return true;
 }
@@ -98,7 +105,10 @@ export const removeMapPoint = async (journeyId, mapPointId) => {
         { _id: new ObjectId(journeyId) },
         { $pull: { mapPoints: { _id: new ObjectId(mapPointId) } } }
     );
-    if (updateResult.modifiedCount === 0 || !updateResult.acknowledged) {
+    if (!updateResult.acknowledged) {
+        throw helpers.inputError("Failed to remove map point");
+    }
+    if (updateResult.modifiedCount === 0) {
         const error = new Error("Journey or map point not found");
         error.status = 404;
         throw error;
