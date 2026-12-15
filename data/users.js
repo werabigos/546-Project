@@ -11,13 +11,13 @@ import { users } from "../config/mongoCollections.js";
 import bcrypt from "bcrypt";
 import validator from "validator";
 
-const getUserByUsername = async (username) => {
+export const getUserByUsername = async (username) => {
   const usersCollection = await users();
   let user = await usersCollection.findOne({ username });
   if (user) return user;
 };
 
-export const createUser = async (username, password, displayPreferences) => {
+export const createUser = async (username, password) => {
   validateString(username, "username");
   validateString(password, "password");
 
@@ -40,7 +40,6 @@ export const createUser = async (username, password, displayPreferences) => {
   const insertInfo = await usersCollection.insertOne({
     username,
     hashedPassword,
-    displayPreferences,
     createdOn: new Date(),
     followers: [],
     following: [],
@@ -72,7 +71,6 @@ export const authenticateUser = async (username, password) => {
         _id: user._id.toString(),
         username: user.username,
         createdOn: user.createdOn,
-        displayPreferences: user.displayPreferences,
       };
     } else throw inputError("Either the username or password is invalid");
   } else throw inputError("Either the username or password is invalid");

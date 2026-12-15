@@ -145,3 +145,10 @@ a {
 a:hover {
   text-decoration: underline;
 }
+
+.field-error {
+  grid-column: 1 / -1;
+  margin: 0.25rem 0 0;
+  color: #d93025;
+  font-size: 0.85rem;
+}
