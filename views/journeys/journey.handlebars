@@ -1,7 +1,7 @@
 <h1>{{journey.start}} to {{journey.destination}}</h1>
 <p>{{journey.description}}</p>
 <p>Created on: {{journey.createdOn}}</p>
-<p>Likes: {{journey.likes}}</p>
+<p>Likes: <span id="likesCount">{{journey.likesCount}}</span></p>
 <div class="hashtags">
     {{#each journey.hashtags}}
         <span>#{{this}}</span>
@@ -15,12 +15,19 @@
     {{/if}}
     {{#if isAuthenticated}}
         {{#if isLiked}}
-            <button id="likeButton">Unlike</button>
+            <button type="button"  
+                    id="likeButton"
+                    data-journey-id="{{journey._id}}"
+                    data-liked="true"
+                    >Unlike</button>
         {{else}}
-            <button id="likeButton">Like</button>
+            <button type="button" 
+                    id="likeButton" 
+                    data-journey-id="{{journey._id}}"
+                    data-liked="false">Like</button>
         {{/if}}
 
-        <form id="commentForm">
+        <form id="commentForm" action="/journeys/{{journey._id}}/comment" method="POST">
             <textarea name="comment" required></textarea>
             <button type="submit">Add Comment</button>
         </form>
@@ -33,31 +40,57 @@
 </div>
 
 <section class="map-points">
-    {{#each journey.mapPoints}}
-        <article class="map-point">
-            <p>Description: {{this.description}}</p>
-            <p>Coordinates: {{this.coordinates}}</p>
-            <p>Timestamp: {{this.timestamp}}</p>
-            <div class="map-point-photos">
-                {{#each this.photos}}
-                    <figure class="photo">
-                        <img src="{{this.imageUrl}}" alt={{this.caption}} loading="lazy">
-                        <figcaption>{{this.caption}}</figcaption>
-                        <p>{{this.timestamp}}</p>
-                    </figure>
-                {{else}}
-                    <p>No photos available.</p>
-                {{/each}}
-            </div>
-            {{#if isOwner}}
-                <button type="button" class="upload-photo">Upload Photo</button>
-                <button type="button" class="delete-photo">Delete Photo</button>
-                <button type="button" class="edit-map-point">Edit Map Point</button>
-                <button type="button" class="delete-map-point">Delete Map Point</button>
-            {{/if}}
+    <h2>Map Points</h2>
+    <div class="map-point-grid">
+        {{#each journey.mapPoints}}
+            <details class="map-point-card" 
+            name="map-points" 
+            data-map-point-id="{{this._id}}"
+            >
+            <summary class="map-point-summary">
+                {{#if this.photos.length}}
+                <img src="{{this.photos.[0].imageUrl}}"
+                 alt="{{this.photos.[0].caption}}"
+                 class="cover-photo"
+                 loading="lazy"
+                 >
+                 {{else}}
+                     <div class="cover-photo-placeholder">
+                        No photo available
+                     </div>
+                {{/if}}
+                <h3>{{this.description}}</h3>
+                <p>{{this.photos.length}}</p>
 
-        </article>
-    {{else}}
-        <p>No map points available.</p>
-    {{/each}}
+                <span>View Details</span>
+            </summary>
+
+            <div class="map-point-details">
+                <p> Coordinates: {{this.coordinates}}</p>
+                <p> Description: {{this.description}}</p>
+
+                <div class="map-point-photos">
+                    {{#each this.photos}}
+                        {{#unless @first}}
+                        <figure class="photo">
+                            <img src="{{this.imageUrl}}" alt="{{this.caption}}" loading="lazy">
+                            <figcaption>{{this.caption}}</figcaption>
+                            <p>{{this.timestamp}}</p>
+                        </figure>
+                        {{/unless}}
+                    {{/each}}
+                </div>
+
+                {{#if ../isOwner}}
+                    <button type="button" class="upload-photo">Upload Photo</button>
+                    <button type="button" class="delete-photo">Delete Photo</button>
+                    <button type="button" class="edit-map-point">Edit Map Point</button>
+                    <button type="button" class="delete-map-point">Delete Map Point</button>
+                {{/if}}
+            </div>
+            </details>
+        {{else}}
+            <p>No map points available for this journey.</p>
+        {{/each}}            
+    </div>
 </section>
