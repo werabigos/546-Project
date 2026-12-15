@@ -5,7 +5,7 @@
  *  /signout
  */
 
-import {createUser, authenticateUser} from '../data/users.js';
+import {createUser, authenticateUser, getUserByUsername} from '../data/users.js';
 import * as helpers from '../utils/helpers.js';
 import {redirectIfAuthenticated, requireAuthentication, setPageStyle} from '../middleware.js';
 
@@ -42,8 +42,6 @@ router.route('/').get(async (req, res) => {
       res.render('home', {
         title: 'Home',
         isAuthenticated: isAuthenticated,
-        // render display preferences if authenticated
-        displayPreferences: user.displayPreferences
       });
     } else {
       res.render('home', {
@@ -152,7 +150,7 @@ router
       const result = await authenticateUser(username, password);
       if (result) {
         req.session.user = result;
-        return res.redirect('/profile');
+        return res.redirect('/feed');
       }
     } catch (e) {
       // catch thrown string errors (e.g. username/password incorrect)
@@ -173,6 +171,17 @@ router.route('/signout').get(requireAuthentication, async (req, res) => {
     });
   } catch (e) {
     return res.status(500).render('error', {title: 'Error', num: '500', error: 'Internal server error'});
+  }
+});
+
+router.route('/check-username').get(async (req, res) => {
+  const username = String(req.query.username ?? '').trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,50}$/.test(username)) return res.json({available: false});
+  try {
+    const taken = await getUserByUsername(username);
+    return res.json({available: !taken});
+  } catch (e) {
+    return res.status(500).json({available: false});
   }
 });
 
