@@ -343,12 +343,16 @@ export const deletePhoto = async (journeyId, mapPointId, photoId) => {
     throw inputError('MapPoint not found')
   }
 
+  const targetPhoto = (mapPoint.photos || []).find(
+    p => p._id.toString() === cleanPhotoId
+  )
+  if (!targetPhoto) {
+    throw inputError('Photo not found')
+  }
+
   const remainingPhotos = (mapPoint.photos || []).filter(
     p => p._id.toString() !== cleanPhotoId
   )
-  if (remainingPhotos.length === (mapPoint.photos || []).length) {
-    throw inputError('Photo not found')
-  }
 
   const updateOps = {
     $pull: { 'mapPoints.$.photos': { _id: new ObjectId(cleanPhotoId) } }
@@ -371,7 +375,11 @@ export const deletePhoto = async (journeyId, mapPointId, photoId) => {
     throw new Error('Could not delete photo')
   }
 
-  return { deleted: true, photoId: cleanPhotoId }
+  return {
+    deleted: true,
+    photoId: cleanPhotoId,
+    imageURL: targetPhoto.imageURL
+  }
 }
 
 export default {
