@@ -11,13 +11,13 @@ import { users } from "../config/mongoCollections.js";
 import bcrypt from "bcrypt";
 import validator from "validator";
 
-const getUserByUsername = async (username) => {
+export const getUserByUsername = async (username) => {
   const usersCollection = await users();
   let user = await usersCollection.findOne({ username });
   if (user) return user;
 };
 
-export const createUser = async (username, password, displayPreferences) => {
+export const createUser = async (username, password) => {
   validateString(username, "username");
   validateString(password, "password");
 
@@ -30,37 +30,16 @@ export const createUser = async (username, password, displayPreferences) => {
   checkBetweenRange(username.length, "username", 3, 50);
   checkBetweenRange(password.length, "password", 6, 100);
 
-  validateObject(displayPreferences, "displayPreferences");
-  if (
-    Object.keys(displayPreferences).length !== 2 ||
-    !Object.keys(displayPreferences).includes("backgroundColor") ||
-    !Object.keys(displayPreferences).includes("textColor")
-  )
-    throw inputError(
-      `displayPreferences can only contain backgroundColor and textColor as its properties`,
-    );
-  // color validation
-  validateHexColor(displayPreferences["backgroundColor"], "backgroundColor");
-  validateHexColor(displayPreferences["textColor"], "textColor");
-  if (
-    displayPreferences["backgroundColor"].toLowerCase() ===
-    displayPreferences["textColor"].toLowerCase()
-  )
-    throw inputError(
-      `backgroundColor and textColor cannot be the same hex value`,
-    );
-
   const usersCollection = await users();
 
   const taken = await usersCollection.findOne({ username });
-  if (taken) throw inputError("Username already exists");
+  if (taken) throw inputError("Username already taken");
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const insertInfo = await usersCollection.insertOne({
     username,
     hashedPassword,
-    displayPreferences,
     createdOn: new Date(),
     followers: [],
     following: [],
@@ -92,7 +71,6 @@ export const authenticateUser = async (username, password) => {
         _id: user._id.toString(),
         username: user.username,
         createdOn: user.createdOn,
-        displayPreferences: user.displayPreferences,
       };
     } else throw inputError("Either the username or password is invalid");
   } else throw inputError("Either the username or password is invalid");

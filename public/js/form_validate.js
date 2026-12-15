@@ -66,8 +66,40 @@ if (registrationForm) {
     currentStep = i;
   };
 
-  const goNext = () => {
-    if (validateStep(currentStep)) showStep(currentStep + 1);
+  const setFieldMessage = (input, message) => {
+    const wrap = input.closest("div");
+    wrap.querySelector(".field-error")?.remove();
+    if (!message) return;
+
+    const msg = document.createElement("p");
+    msg.className = "field-error";
+    msg.textContent = message;
+    input.after(msg);
+  };
+
+  const goNext = async () => {
+    if (!validateStep(currentStep)) return;
+
+    if (currentStep === 0) {
+      const usernameInput = registrationForm.elements.username;
+      try {
+        if (await usernameTaken(usernameInput.value.trim())) {
+          setInvalid(usernameInput, true);
+          setFieldMessage(usernameInput, "Username already taken.");
+          return;
+        }
+      } catch (e) {
+        setInvalid(usernameInput, true);
+        setFieldMessage(
+          usernameInput,
+          "Could not check username. Please try again.",
+        );
+        return;
+      }
+      setFieldMessage(usernameInput, "");
+    }
+
+    showStep(currentStep + 1);
   };
 
   registrationForm
@@ -100,6 +132,17 @@ if (registrationForm) {
     });
   });
 }
+
+const usernameTaken = async (name) => {
+  const res = await fetch(
+    `/check-username?username=${encodeURIComponent(name)}`,
+  );
+  if (!res.ok) throw new Error("Username availability check failed");
+  const data = await res.json();
+  if (typeof data.available !== "boolean")
+    throw new Error("Invalid availability response");
+  return !data.available;
+};
 
 const signinForm = document.getElementById("signin-form");
 if (signinForm) {
