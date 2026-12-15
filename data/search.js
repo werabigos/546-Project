@@ -4,10 +4,12 @@ import { validateString, inputError } from '../utils/helpers.js'
 
 const escapeRegex = str => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-const normalizeHashtag = tag => {
+// strip leading # so we can match both "beach" and "#beach"
+const stripHash = tag => {
   validateString(tag, 'hashtag')
-  const trimmed = tag.trim()
-  return trimmed.startsWith('#') ? trimmed : `#${trimmed}`
+  const bare = tag.trim().replace(/^#+/, '')
+  if (!bare) throw inputError('hashtag cannot be empty')
+  return bare
 }
 
 const getJourneyCoverImage = journey => {
@@ -141,16 +143,16 @@ export const searchJourneys = async (filters = {}) => {
   // filter by one or more hashtags (matches hashtags array, journey description, or photo captions)
   if (hashtags !== undefined && hashtags !== null) {
     const rawTags = Array.isArray(hashtags) ? hashtags : [hashtags]
-    const cleanTags = rawTags
+    const bareTags = rawTags
       .filter(t => typeof t === 'string' && t.trim() !== '')
-      .map(t => normalizeHashtag(t))
+      .map(t => stripHash(t))
 
-    for (const tag of cleanTags) {
-      const exactTagRegex = new RegExp(`^${escapeRegex(tag)}$`, 'i')
-      const inlineTagRegex = new RegExp(`${escapeRegex(tag)}(?:\\b|$)`, 'i')
+    for (const bare of bareTags) {
+      const tagArrayRegex = new RegExp(`^#?${escapeRegex(bare)}$`, 'i')
+      const inlineTagRegex = new RegExp(`#${escapeRegex(bare)}(?:\\b|$)`, 'i')
       andConditions.push({
         $or: [
-          { hashtags: exactTagRegex },
+          { hashtags: tagArrayRegex },
           { description: inlineTagRegex },
           { 'mapPoints.photos.caption': inlineTagRegex }
         ]
@@ -241,7 +243,7 @@ export const searchJourneys = async (filters = {}) => {
  * Wrapper for searching journeys by a single hashtag.
  */
 export const searchByHashtag = async (hashtag, options = {}) => {
-  const cleanTag = normalizeHashtag(hashtag)
+  const cleanTag = stripHash(hashtag)
   return await searchJourneys({ ...options, hashtags: [cleanTag] })
 }
 
@@ -259,11 +261,16 @@ export const getPopularHashtags = async (limit = 10) => {
     .aggregate([
       { $unwind: '$hashtags' },
       {
-        $group: {
-          _id: { $toLower: '$hashtags' },
-          count: { $sum: 1 }
+        $project: {
+          cleanTag: {
+            $toLower: {
+              $ltrim: { input: '$hashtags', chars: '# ' }
+            }
+          }
         }
       },
+      { $match: { cleanTag: { $ne: '' } } },
+      { $group: { _id: '$cleanTag', count: { $sum: 1 } } },
       { $sort: { count: -1, _id: 1 } },
       { $limit: cleanLimit },
       { $project: { _id: 0, hashtag: '$_id', count: 1 } }

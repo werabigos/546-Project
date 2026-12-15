@@ -86,48 +86,43 @@ export const getMutualFollowerIds = async userId => {
  * Home page recommended feed:
  * Journeys by users the current user does NOT follow, ranked by likesCount
  * accumulated within given time window (`days`).
- * Works for both logged-in users and guests (currentUserId = null).
+ * Only for signed in users
  */
 export const getRecommendedFeed = async (
-  currentUserId = null,
+  currentUserId,
   { days = 30, limit = 20, skip = 0 } = {}
 ) => {
+  const cleanUserId = validateObjectId(currentUserId, 'currentUserId')
   const pagination = parsePagination({ limit, skip })
   const cleanDays = Number(days)
   if (days !== null && (!Number.isFinite(cleanDays) || cleanDays <= 0)) {
     throw inputError('days must be a positive number or null')
   }
 
-  const filter = {}
-  let likedSet = new Set()
-
-  if (currentUserId) {
-    const cleanUserId = validateObjectId(currentUserId, 'currentUserId')
-    const usersCollection = await users()
-    const currentUser = await usersCollection.findOne({
-      _id: new ObjectId(cleanUserId)
-    })
-    if (!currentUser) {
-      throw inputError('Current user not found')
-    }
-
-    const excludedIds = [
-      cleanUserId,
-      ...(currentUser.following || []).map(id => id.toString())
-    ]
-      .filter(id => ObjectId.isValid(id))
-      .map(id => new ObjectId(id))
-
-    filter.userId = { $nin: excludedIds }
-    likedSet = new Set(
-      (currentUser.likedJourneys || []).map(id => id.toString())
-    )
+  const usersCollection = await users()
+  const currentUser = await usersCollection.findOne({
+    _id: new ObjectId(cleanUserId)
+  })
+  if (!currentUser) {
+    throw inputError('Current user not found')
   }
 
+  const excludedIds = [
+    cleanUserId,
+    ...(currentUser.following || []).map(id => id.toString())
+  ]
+    .filter(id => ObjectId.isValid(id))
+    .map(id => new ObjectId(id))
+
+  const filter = { userId: { $nin: excludedIds } }
   if (days !== null) {
     const cutoff = new Date(Date.now() - cleanDays * 24 * 60 * 60 * 1000)
     filter.createdOn = { $gte: cutoff }
   }
+
+  const likedSet = new Set(
+    (currentUser.likedJourneys || []).map(id => id.toString())
+  )
 
   const journeysCollection = await journeys()
   const docs = await journeysCollection
