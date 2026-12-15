@@ -11,19 +11,14 @@ import { requireAuthentication } from "../middleware.js";
 
 const router = Router();
 
+router.use(requireAuthentication);
+
 const wantsJson = (req) =>
   req.xhr ||
   (req.headers.accept && req.headers.accept.includes("application/json"));
 
 //POST /follows/:userId/follow， follow a target user
 router.post("/:userId/follow", async (req, res) => {
-  if (!req.session.user) {
-    if (wantsJson(req)) {
-      return res.status(401).json({ error: "You must be signed in to follow users" });
-    }
-    return res.redirect("/signin");
-  }
-
   let currentUserId;
   let targetUserId;
   try {
@@ -76,13 +71,6 @@ router.post("/:userId/follow", async (req, res) => {
 
 // POST /follows/:userId/unfollow, unfollow a target user
 router.post("/:userId/unfollow", async (req, res) => {
-  if (!req.session.user) {
-    if (wantsJson(req)) {
-      return res.status(401).json({ error: "You must be signed in to unfollow users" });
-    }
-    return res.redirect("/signin");
-  }
-
   let currentUserId;
   let targetUserId;
   try {
@@ -135,7 +123,7 @@ router.post("/:userId/unfollow", async (req, res) => {
 });
 
 // GET /follows/:userId/followers, ge the list of followers for a user
-router.get("/:userId/followers", requireAuthentication, async (req, res) => {
+router.get("/:userId/followers", async (req, res) => {
   let targetUserId;
   try {
     targetUserId = validateObjectId(req.params.userId, "userId");
@@ -160,7 +148,7 @@ router.get("/:userId/followers", requireAuthentication, async (req, res) => {
 });
 
 // GET /follows/:userId/following, get the list of user that targetUserId follow
-router.get("/:userId/following", requireAuthentication, async (req, res) => {
+router.get("/:userId/following", async (req, res) => {
   let targetUserId;
   try {
     targetUserId = validateObjectId(req.params.userId, "userId");
@@ -185,7 +173,7 @@ router.get("/:userId/following", requireAuthentication, async (req, res) => {
 });
 
 // GET /follows/:userId/status, check if logged in user follow targetUserId
-router.get("/:userId/status", requireAuthentication, async (req, res) => {
+router.get("/:userId/status", async (req, res) => {
   let currentUserId;
   let targetUserId;
   try {
