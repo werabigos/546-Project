@@ -69,8 +69,7 @@ router
   .post(redirectIfAuthenticated, async (req, res) => {
     // check that the req.body actually exists first
     const newUser = req.body ?? {};
-    const KEYS = ['username', 'password', 'confirmPassword',
-                  'backgroundColor', 'textColor'];
+    const KEYS = ['username', 'password', 'confirmPassword'];
     // handle missing fields from request body
     const missingKeys = KEYS.filter((k) => !Object.prototype.hasOwnProperty.call(newUser, k));
     if (missingKeys.length > 0)
@@ -80,8 +79,6 @@ router
     let username = newUser.username;
     let password = newUser.password;
     let confirmPassword = newUser.confirmPassword;
-    let backgroundColor = newUser.backgroundColor;
-    let textColor = newUser.textColor;
 
     // validate createUser rules
     try {
@@ -105,22 +102,12 @@ router
     // new: check that confirmPassword and password are the same value
     if (password !== confirmPassword) return res.status(400).render('register', {title: 'Register', num: '400', error:'password and confirmPassword do not match'});
 
-    try {
-      helpers.validateHexColor(backgroundColor, 'backgroundColor');
-      helpers.validateHexColor(textColor, 'textColor');
-    } catch (e) {
-      return res.status(400).render('register', {title: 'Register', num:'400', error: e});
-    }
-    if (backgroundColor.toLowerCase() === textColor.toLowerCase())
-      return res.status(400).render('register', {title: 'Register', num:'400', error: `backgroundColor and textColor cannot be the same hex value`});
-    const displayPreferences = {backgroundColor: backgroundColor, textColor: textColor};
     
     try {
       // pass the new user's fields to createUser
       const createUserResult = await createUser(
         username,
-        password,
-        displayPreferences
+        password
       );
       if (createUserResult && Object.keys(createUserResult).length === 1 && createUserResult.userCreated)
         return res.redirect('/signin');
