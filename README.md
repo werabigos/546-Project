@@ -4,7 +4,7 @@
 
 ### Bfoundation
 - [x] `app.js` (@werabigos - in progress)
-- [ ] Set up `middleware` files
+- [x] Set up `middleware` files (@sydnar0 - done)
 
 ### Data layer
 - [x] `data/users.js` (@werabigos - in progress)
