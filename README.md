@@ -25,7 +25,7 @@
 - [x] `routes/comments.js` (@zackjwilk - in progress)
 - [x] `routes/mapPoints.js` (@Elysian14-tech - in progress)
 - [x] `routes/follows.js`(@shilinliu00)
-- [ ] `routes/feed.js`(@shilinliu00 - in progress)
+- [x] `routes/feed.js`(@shilinliu00)
 - [X] `routes/index.js` (@werabigos - in progress)
 
 ### Photos and location

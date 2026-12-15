@@ -3,6 +3,7 @@ import journeyRoutes from './journeys.js';
 import mapPointsRoutes from './mapPoints.js';
 import photosRoutes from './photos.js';
 import followRoutes from './follows.js';
+import feedRoutes from './feed.js';
 
 /**
  *  So the setup will be:
@@ -17,6 +18,7 @@ const constructorMethod = (app) => {
   app.use("/journeys/:journeyId/mapPoints", mapPointsRoutes);
   app.use("/journeys/:journeyId/mapPoints/:mapPointId/photos", photosRoutes);
   app.use('/follows', followRoutes);
+  app.use('/feed', feedRoutes);
 
   app.use( (req, res) => {
     return res.status(404).render('error', {
