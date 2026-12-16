@@ -161,15 +161,10 @@ const signinForm = document.getElementById("signin-form");
 if (signinForm) {
   signinForm.addEventListener("submit", (e) => {
     const f = signinForm.elements;
-    const problems = [];
 
-    if (!USERNAME_RE.test(f.username.value.trim()))
-      problems.push("Username must be 3-50 letters, digits, or underscores.");
-    if (f.password.value.length === 0) problems.push("Password is required.");
-
-    if (problems.length > 0) {
+    if (f.password.value.length === 0) {
       e.preventDefault();
-      displayError(signinForm, problems.join(" "));
+      displayError(signinForm, "Password is required.");
     }
   });
 }

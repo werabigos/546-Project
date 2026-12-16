@@ -10,6 +10,22 @@
     <p id="welcome">{{username}}</p>
 </div>
 
+<p id="followCounts">{{followersCount}} followers  ⋆  {{followingCount}} following</p>
+
+{{#if isAuthenticated}}
+    {{#unless isOwnProfile}}
+        {{#if isFollowing}}
+            <form action="/follows/{{targetId}}/unfollow" method="POST">
+                <button type="submit" id="unfollowBtn">Unfollow</button>
+            </form>
+        {{else}}
+            <form action="/follows/{{targetId}}/follow" method="POST">
+                <button type="submit" id="followBtn">Follow</button>
+            </form>
+        {{/if}}
+    {{/unless}}
+{{/if}}
+
 <p id="createdOnMessage">You've been journeying with us since {{createdOn}}</p>
 
 <a id="createJourneyLink" href="/journeys/create"> + Create a journey</a>
