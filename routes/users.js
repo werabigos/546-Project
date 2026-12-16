@@ -2,6 +2,7 @@ import express from "express";
 import { ObjectId } from "mongodb";
 import { requireAuthentication } from "../middleware.js";
 import * as helpers from "../utils/helpers.js";
+import { getLikedJourneysByUserId } from "../data/journeys.js";
 import { journeys, users } from "../config/mongoCollections.js";
 import { getFollowers, getFollowing, isFollowing } from "../data/follows.js";
 
@@ -20,6 +21,12 @@ router.route("/profile").get(requireAuthentication, async (req, res) => {
     const followers = await getFollowers(cleanUserId);
     const following = await getFollowing(cleanUserId);
 
+    const likedIds = await getLikedJourneysByUserId(cleanUserId);
+    const likedJourneys = await journeysCollection
+      .find({ _id: { $in: likedIds.map((id) => new ObjectId(id)) } })
+      .sort({ createdOn: -1, _id: -1 })
+      .toArray();
+
     res.render("profile", {
       title: "Profile",
       isAuthenticated: true,
@@ -27,6 +34,7 @@ router.route("/profile").get(requireAuthentication, async (req, res) => {
       createdOn: helpers.formatMDY(new Date(user.createdOn)),
       username: user.username,
       journeys: userJourneys,
+      likedJourneys
       followersCount: followers?.length ?? 0,
       followingCount: following?.length ?? 0,
       isOwnProfile: true,
