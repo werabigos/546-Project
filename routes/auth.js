@@ -39,12 +39,12 @@ router.route('/').get(async (req, res) => {
 
   try {
     if (isAuthenticated) {
-      res.render('home', {
+      res.render('feed', {
         title: 'Home',
         isAuthenticated: isAuthenticated,
       });
     } else {
-      res.render('home', {
+      res.render('feed', {
         title: 'Home',
         isAuthenticated: isAuthenticated
       });

@@ -1,22 +1,36 @@
-import express from 'express';
-import { requireAuthentication } from '../middleware.js';
-import * as helpers from '../utils/helpers.js';
+import express from "express";
+import { requireAuthentication } from "../middleware.js";
+import * as helpers from "../utils/helpers.js";
+import { journeys } from "../config/mongoCollections.js";
 
 const router = express.Router();
 // GET /profile uses requireAuthentication.
-router.route('/profile').get(requireAuthentication, async (req, res) => {
+router.route("/profile").get(requireAuthentication, async (req, res) => {
   const user = req.session.user;
-  if (!user) return res.redirect('/');
+  if (!user) return res.redirect("/");
   try {
-    res.render('profile', {
-      title: 'Profile',
+    const journeysCollection = await journeys();
+    const userJourneys = await journeysCollection
+      .find({ userId: helpers.validateObjectId(user._id) })
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    res.render("profile", {
+      title: "Profile",
       isAuthenticated: true,
       displayPreferences: user.displayPreferences,
       createdOn: helpers.formatMDY(new Date(user.createdOn)),
-      username: user.username
+      username: user.username,
+      journeys: userJourneys
     });
   } catch (e) {
-    return res.status(500).render('error', {title: 'Error', num: '500', error: 'Internal server error'});
+    return res
+      .status(500)
+      .render("error", {
+        title: "Error",
+        num: "500",
+        error: "Internal server error",
+      });
   }
 });
 

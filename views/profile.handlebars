@@ -2,7 +2,23 @@
 
 <div id="profileView">
 
+<a id="backToFeedLink" href="/">Back to feed</a>
+
 <p id="welcome">Welcome {{username}}</p>
 <p id="createdOnMessage">You've been journeying with us since {{createdOn}}</p>
+
+<a id="createJourneyLink" href="/journeys/create">Create a journey</a>
+<h2>Your Journeys</h2>
+{{#if journeys.length}}
+    <ul id="profileJourneys">
+        {{#each journeys}}
+            <li>
+                <a href="/journeys/{{_id}}">{{this.start}} to {{this.destination}}</a>
+            </li>
+        {{/each}}
+    </ul>
+{{else}}
+    <p>No journeys yet.</p>
+{{/if}}
 
 </div>
