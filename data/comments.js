@@ -98,7 +98,7 @@ export const getCommentsByJourneyId = async journeyId => {
     }))
     .sort((a, b) => {
       if (!a.createdOn || !b.createdOn) return 0
-      return new Date(a.createdOn) - new Date(b.createdOn)
+      return new Date(b.createdOn) - new Date(a.createdOn)
     })
 }
 
