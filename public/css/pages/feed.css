@@ -1,0 +1,113 @@
+#appTitle {
+  text-align: center;
+}
+
+#siteDescription {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+#profileLink {
+  display: block;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-weight: bold;
+  text-decoration: none;
+  color:#000
+}
+
+.feed-section {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.feed-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+
+.feed-controls button,
+.feed-controls select {
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-radius: 4px;
+  background: #f0f1f4;
+  color: #000;
+  font: inherit;
+  cursor: pointer;
+}
+
+.feed-controls button.active {
+  background: #000;
+  color: #fff;
+}
+
+.feed-status {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.journey-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.journey-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.journey-card-body {
+  padding: 1rem;
+}
+
+.journey-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.journey-meta,
+.journey-description {
+  margin: 0.25rem 0;
+}
+
+.journey-meta {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.journey-hashtags {
+  margin: 0.5rem 0;
+}
+
+.hashtag {
+  display: inline-block;
+  margin-right: 0.4rem;
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.journey-stats {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+#loadMoreBtn {
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  border: none;
+  border-radius: 4px;
+  background: #000;
+  color: #fff;
+  cursor: pointer;
+}

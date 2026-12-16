@@ -79,7 +79,7 @@ router.get("/", async (req, res) => {
         });
       }
 
-      return res.render("home", {
+      return res.render("feed", {
         title: "Friends Feed",
         isAuthenticated: true,
         displayPreferences: user.displayPreferences,
@@ -101,7 +101,7 @@ router.get("/", async (req, res) => {
       });
     }
 
-    return res.render("home", {
+    return res.render("feed", {
       title: "Recommended Feed",
       isAuthenticated: true,
       displayPreferences: user.displayPreferences,
@@ -160,7 +160,7 @@ router.get("/recommended", async (req, res) => {
       });
     }
 
-    return res.render("home", {
+    return res.render("feed", {
       title: "Recommended Feed",
       isAuthenticated: true,
       displayPreferences: user.displayPreferences,
@@ -222,7 +222,7 @@ router.get("/friends", async (req, res) => {
       });
     }
 
-    return res.render("home", {
+    return res.render("feed", {
       title: "Friends Feed",
       isAuthenticated: true,
       displayPreferences: user.displayPreferences,
@@ -284,7 +284,7 @@ router.get("/following", async (req, res) => {
       });
     }
 
-    return res.render("home", {
+    return res.render("feed", {
       title: "Following Feed",
       isAuthenticated: true,
       displayPreferences: user.displayPreferences,
