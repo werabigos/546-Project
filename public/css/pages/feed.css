@@ -16,10 +16,19 @@
   color:#000
 }
 
+#signoutLink {
+  color: #000;
+  text-decoration: none;
+  font-weight: bold;
+  align-self: center;
+}
+
 .feed-section {
+  width: 100%;
   max-width: 640px;
   margin: 0 auto;
   padding: 1rem;
+  box-sizing: border-box;
 }
 
 .feed-controls {
@@ -110,4 +119,41 @@
   background: #000;
   color: #fff;
   cursor: pointer;
+}
+
+#registerLink,
+#signinLink {
+  margin-top: 1rem;
+  color: #000;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.auth-links {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.auth-links span {
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.feed-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.feed-nav a {
+  color: #000;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.feed-nav a:hover {
+  text-decoration: underline;
 }

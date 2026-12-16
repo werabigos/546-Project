@@ -1,13 +1,18 @@
-<a id="signoutLink" href="/signout">Sign out</a>
+<link rel="stylesheet" href="/public/css/pages/profile.css">
 
 <div id="profileView">
 
-<a id="backToFeedLink" href="/">Back to feed</a>
+<div class="profile-header">
+    <div class="profile-links">
+        <a id="backToFeedLink" href="/">Back to feed</a>
+        <a id="signoutLink" href="/signout">Sign out</a>
+    </div>
+    <p id="welcome">{{username}}</p>
+</div>
 
-<p id="welcome">Welcome {{username}}</p>
 <p id="createdOnMessage">You've been journeying with us since {{createdOn}}</p>
 
-<a id="createJourneyLink" href="/journeys/create">Create a journey</a>
+<a id="createJourneyLink" href="/journeys/create"> + Create a journey</a>
 <h2>Your Journeys</h2>
 {{#if journeys.length}}
     <ul id="profileJourneys">
@@ -18,7 +23,7 @@
         {{/each}}
     </ul>
 {{else}}
-    <p>No journeys yet.</p>
+    <p id="noJourneys">No journeys yet.</p>
 {{/if}}
 
 </div>

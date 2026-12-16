@@ -14,7 +14,6 @@
             </ul>
         {{/if}}
 
-        <div id="error" {{#unless error}}hidden{{/unless}}>{{#if num}}{{num}}: {{/if}}{{error}}</div>
 
         <form id="signin-form" action="/signin" method="POST">
             <div class="field">
@@ -26,6 +25,8 @@
                 <label for="password">Password</label>
                 <input type="password" name="password" id="password" placeholder="Enter your password">
             </div>
+
+            <div id="error" {{#unless error}}hidden{{/unless}}>{{error}}</div>
 
             <button type="submit" name="submitButton" id="submitButton">Sign In</button>
         </form>
