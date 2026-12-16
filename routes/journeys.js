@@ -93,7 +93,7 @@ router.route("/:journeyId")
             isOwner: isOwner,
             isLiked: isLiked,
             comments: comments,
-            isAuthenticated: Boolean(req.session.user),
+            isAuthenticated: true
         });
     }catch (e) {
         if (e.status === 404) {
