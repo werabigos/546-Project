@@ -14,13 +14,13 @@
             </ul>
         {{/if}}
 
-        <div id="error" {{#unless error}}hidden{{/unless}}>{{#if num}}{{num}}: {{/if}}{{error}}</div>
+        <div id="error" {{#unless error}}hidden{{/unless}}>{{error}}</div>
 
         <form name="registration-form" id="registration-form" action="/register" method="POST">
             <div class="step">
                 <div>
                     <label for="username">Username</label>
-                    <input type="text" name="username" id="username">
+                    <input type="text" name="username" id="username" >
                 </div>
                 <button type="button" class="next-btn">Next</button>
             </div>
