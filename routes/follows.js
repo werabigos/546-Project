@@ -5,6 +5,8 @@ import {
   getFollowers,
   getFollowing,
   isFollowing,
+  getTaggedFriendsForJourney,
+  setJourneyTaggedFriends,
 } from "../data/follows.js";
 import { validateObjectId } from "../utils/helpers.js";
 import { requireAuthentication } from "../middleware.js";
@@ -16,6 +18,22 @@ router.use(requireAuthentication);
 const wantsJson = (req) =>
   req.xhr ||
   (req.headers.accept && req.headers.accept.includes("application/json"));
+
+router.get("/me/following", async (req, res) => {
+  try {
+    const currentUserId = validateObjectId(
+      req.session.user._id,
+      "currentUserId"
+    );
+    const following = await getFollowing(currentUserId);
+    return res.status(200).json({ following });
+  } catch (e) {
+    if (e.isInputError) {
+      return res.status(400).json({ error: e.message });
+    }
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
 
 //POST /follows/:userId/follow， follow a target user
 router.post("/:userId/follow", async (req, res) => {
@@ -189,6 +207,47 @@ router.get("/:userId/status", async (req, res) => {
   } catch (e) {
     if (e.isInputError) {
       return res.status(400).json({ error: e.message });
+    }
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// GET /follows/journeys/:journeyId/tags - list friends tagged on a journey
+router.get("/journeys/:journeyId/tags", async (req, res) => {
+  try {
+    const journeyId = validateObjectId(req.params.journeyId, "journeyId");
+    const taggedFriends = await getTaggedFriendsForJourney(journeyId);
+    return res.status(200).json({ journeyId, taggedFriends });
+  } catch (e) {
+    if (e.isInputError) {
+      return res.status(400).json({ error: e.message });
+    }
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// POST /follows/journeys/:journeyId/tags - update friends tagged on a journey
+router.post("/journeys/:journeyId/tags", async (req, res) => {
+  try {
+    const currentUserId = validateObjectId(
+      req.session.user._id,
+      "currentUserId"
+    );
+    const journeyId = validateObjectId(req.params.journeyId, "journeyId");
+    const friendIds = Array.isArray(req.body?.friendIds)
+      ? req.body.friendIds
+      : [];
+
+    const taggedFriends = await setJourneyTaggedFriends(
+      currentUserId,
+      journeyId,
+      friendIds
+    );
+    return res.status(200).json({ journeyId, taggedFriends });
+  } catch (e) {
+    if (e.isInputError) {
+      const status = e.message.toLowerCase().includes("not found") ? 404 : 400;
+      return res.status(status).json({ error: e.message });
     }
     return res.status(500).json({ error: "Internal server error" });
   }

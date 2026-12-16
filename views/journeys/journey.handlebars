@@ -11,6 +11,17 @@
   <span>#{{this}}</span>
   {{/each}}
 </div>
+<div id="taggedFriendsBar" data-journey-id="{{journey._id}}" data-is-owner="{{isOwner}}">
+  <strong>Tagged friends:</strong>
+  <span id="taggedFriendsDisplay">None</span>
+  {{#if isOwner}}
+  <button type="button" id="toggleTagFriendsBtn">Tag Friends</button>
+  <div id="ownerTagFriendsPanel" hidden>
+    <div id="ownerTagFriendsCheckboxes"></div>
+    <button type="button" id="saveTaggedFriendsBtn">Save Tagged Friends</button>
+  </div>
+  {{/if}}
+</div>
 <div>
   {{#if isOwner}}
   <a href="/journeys/{{journey._id}}/edit">Edit Journey</a>
@@ -188,6 +199,79 @@
   <p id="noCommentsMsg" {{#if comments.length}}hidden{{/if}}>No comments yet.</p>
 </section>
 
+<script>
+(() => {
+  const bar = document.getElementById("taggedFriendsBar");
+  if (!bar) return;
+  const journeyId = bar.dataset.journeyId;
+  const isOwner = bar.dataset.isOwner === "true";
+  const displayEl = document.getElementById("taggedFriendsDisplay");
+  const toggleBtn = document.getElementById("toggleTagFriendsBtn");
+  const panel = document.getElementById("ownerTagFriendsPanel");
+  const checkboxesEl = document.getElementById("ownerTagFriendsCheckboxes");
+  const saveBtn = document.getElementById("saveTaggedFriendsBtn");
+
+  let currentTaggedIds = new Set();
+
+  const renderTagged = (friends) => {
+    currentTaggedIds = new Set(friends.map((f) => f._id));
+    if (!friends.length) {
+      displayEl.textContent = "None";
+      return;
+    }
+    displayEl.innerHTML = friends
+      .map((f) => `<a href="/users/${f._id}">@${f.username}</a>`) .join(", "); };  const loadTags = async () => { try { const res = await fetch(`/follows/journeys/${journeyId}/tags`, {
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      renderTagged(data.taggedFriends || []);
+    } catch {}
+  };
+
+  loadTags();
+
+  if (isOwner && toggleBtn && panel && checkboxesEl && saveBtn) {
+    toggleBtn.addEventListener("click", async () => {
+      panel.hidden = !panel.hidden;
+      if (panel.hidden) return;
+      try {
+        const res = await fetch("/follows/me/following", {
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const following = data.following || [];
+        if (!following.length) {
+          checkboxesEl.textContent = "Follow users first to tag them.";
+          return;
+        }
+        checkboxesEl.innerHTML = "";
+        for (const f of following) {
+          const label = document.createElement("label");
+          label.style.marginRight = "0.75rem";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = f._id;
+          cb.checked = currentTaggedIds.has(f._id);
+          label.appendChild(cb);
+          label.appendChild(document.createTextNode(`@${f.username}`)); checkboxesEl.appendChild(label); } } catch {} });  saveBtn.addEventListener("click", async () => { const friendIds = Array.from( checkboxesEl.querySelectorAll("input[type='checkbox']:checked") ).map((cb) => cb.value); try { const res = await fetch(`/follows/journeys/${journeyId}/tags`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({ friendIds }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        renderTagged(data.taggedFriends || []);
+        panel.hidden = true;
+      } catch {}
+    });
+  }
+})();
+</script>
 <script src="/public/js/journey.js"></script>
 <script src="/leaflet/leaflet.js"></script>
 <script src="/public/js/map.js"></script>
