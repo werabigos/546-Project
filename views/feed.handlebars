@@ -1,71 +1,81 @@
-<link rel="stylesheet" href="/public/css/pages/feed.css">
+<link rel="stylesheet" href="/public/css/pages/feed.css" />
 <h1 id="appTitle">Journeys</h1>
-<p id="siteDescription">
-    Welcome to the journey
-</p>
+<p id="siteDescription">Welcome to the journey</p>
 
 <section class="feed-section">
-    <nav class="feed-nav">
+  <h2 class="visually-hidden">Journey feed</h2>
+  <nav class="feed-nav">
     {{#if isAuthenticated}}
-        <a id="profileLink" href="/profile">Profile Page</a>
-        <a id="signoutLink" href="/signout">Sign out</a>
+    <a id="profileLink" href="/profile">Profile Page</a>
+    <a id="signoutLink" href="/signout">Sign out</a>
     {{else}}
-        <div class="auth-links">
-            <a id="registerLink" href="/register">Register</a>
-            <span>|</span>
-            <a id="signinLink" href="/signin">Sign In</a>
-        </div>
+    <div class="auth-links">
+      <a id="registerLink" href="/register">Register</a>
+      <span aria-hidden="true">|</span>
+      <a id="signinLink" href="/signin">Sign In</a>
+    </div>
     {{/if}}
-    </nav>
+  </nav>
 
-    <div class="feed-controls">
-        <button type="button" data-feed-tab="recommended" class="active">Recommended</button>
-        {{#if isAuthenticated}}
-            <button type="button" data-feed-tab="friends">Friends</button>
-            <button type="button" data-feed-tab="following">Following</button>
-        {{/if}}
-
-        <select id="feedDaysFilter" aria-label="Time range">
-            <option value="7">Last 7 days</option>
-            <option value="30" selected>Last 30 days</option>
-            <option value="all">All time</option>
-        </select>
-    </div>
-
-    <p id="feedStatus" class="feed-status" hidden></p>
-
-    <div
-        id="feedContainer"
-        data-authenticated="{{#if isAuthenticated}}true{{else}}false{{/if}}"
-        data-feed-type="{{#if feedType}}{{feedType}}{{else}}recommended{{/if}}"
+  <div class="feed-controls">
+    <button
+      type="button"
+      data-feed-tab="recommended"
+      class="active"
+      aria-pressed="true"
     >
-        {{#each journeys}}
-            <article class="journey-card" data-journey-id="{{this._id}}">
-                {{#if this.coverImage}}
-                    <img class="journey-cover" src="{{this.coverImage}}" alt="{{this.destination}}">
-                {{/if}}
-                <div class="journey-card-body">
-                    <h3><a href="/journeys/{{this._id}}">{{this.start}} &rarr; {{this.destination}}</a></h3>
-                    <p class="journey-meta">By <a href="/users/{{this.userId}}">{{this.authorUsername}}</a></p>
-                    <p class="journey-description">{{this.description}}</p>
-                    {{#if this.hashtags}}
-                        <div class="journey-hashtags">
-                            {{#each this.hashtags}}
-                                <span class="hashtag">#{{this}}</span>
-                            {{/each}}
-                        </div>
-                    {{/if}}
-                    <div class="journey-stats">
-                        <span>Likes: {{this.likesCount}}</span>
-                        <span>Stops: {{this.mapPointsCount}}</span>
-                        <span>Comments: {{this.commentsCount}}</span>
-                    </div>
-                </div>
-            </article>
-        {{/each}}
-    </div>
+      Recommended
+    </button>
+    {{#if isAuthenticated}}
+    <button type="button" data-feed-tab="friends" aria-pressed="false">
+      Friends
+    </button>
+    <button type="button" data-feed-tab="following" aria-pressed="false">
+      Following
+    </button>
+    {{/if}}
 
-    <button type="button" id="loadMoreBtn" hidden>Load More</button>
+    <select id="feedDaysFilter" aria-label="Time range">
+      <option value="7">Last 7 days</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="all">All time</option>
+    </select>
+  </div>
+
+  <p id="feedStatus" class="feed-status" role="status"></p>
+
+  <div
+    id="feedContainer"
+    data-authenticated="{{#if isAuthenticated}}true{{else}}false{{/if}}"
+    data-feed-type="{{#if feedType}}{{feedType}}{{else}}recommended{{/if}}"
+  >
+    {{#each journeys}}
+    <article class="journey-card" data-journey-id="{{this._id}}">
+      {{#if this.coverImage}}
+      <img class="journey-cover" src="{{this.coverImage}}" alt="{{this.destination}}" />
+      {{/if}}
+      <div class="journey-card-body">
+        <h3><a href="/journeys/{{this._id}}">{{this.start}} &rarr; {{this.destination}}</a></h3>
+        <p class="journey-meta">By <a href="/users/{{this.userId}}">{{this.authorUsername}}</a></p>
+        <p class="journey-description">{{this.description}}</p>
+        {{#if this.hashtags}}
+        <div class="journey-hashtags">
+          {{#each this.hashtags}}
+          <span class="hashtag">#{{this}}</span>
+          {{/each}}
+        </div>
+        {{/if}}
+        <div class="journey-stats">
+          <span>Likes: {{this.likesCount}}</span>
+          <span>Stops: {{this.mapPointsCount}}</span>
+          <span>Comments: {{this.commentsCount}}</span>
+        </div>
+      </div>
+    </article>
+    {{/each}}
+  </div>
+
+  <button type="button" id="loadMoreBtn" hidden>Load More</button>
 </section>
 
 <script src="/public/js/feed.js"></script>

@@ -1,29 +1,60 @@
-<link rel="stylesheet" href="/public/css/pages/profile.css">
+<link rel="stylesheet" href="/public/css/pages/profile.css" />
 
 <div id="profileView">
-
-<div class="profile-header">
+  <div class="profile-header">
     <div class="profile-links">
-        <a id="backToFeedLink" href="/">Back to feed</a>
-        <a id="signoutLink" href="/signout">Sign out</a>
+      <a id="backToFeedLink" href="/">Feed</a>
+      <a id="signoutLink" href="/signout">Sign out</a>
     </div>
     <p id="welcome">{{username}}</p>
-</div>
+  </div>
 
-<p id="createdOnMessage">You've been journeying with us since {{createdOn}}</p>
+  <p id="followCounts">{{followersCount}} followers ⋆ {{followingCount}} following</p>
 
-<a id="createJourneyLink" href="/journeys/create"> + Create a journey</a>
-<h2>Your Journeys</h2>
-{{#if journeys.length}}
-    <ul id="profileJourneys">
+  {{#if isAuthenticated}}
+  {{#unless isOwnProfile}}
+  {{#if isFollowing}}
+  <form action="/follows/{{targetId}}/unfollow" method="POST">
+    <button type="submit" id="unfollowBtn">Unfollow</button>
+  </form>
+  {{else}}
+  <form action="/follows/{{targetId}}/follow" method="POST">
+    <button type="submit" id="followBtn">Follow</button>
+  </form>
+  {{/if}}
+  {{/unless}}
+  {{/if}}
+
+  <p id="createdOnMessage">You've been journeying with us since {{createdOn}}</p>
+
+  <a id="createJourneyLink" href="/journeys/create">
+    <span aria-hidden="true">+</span> Create a journey</a
+  >
+  <div class="profile-columns">
+    <section aria-labelledby="yourJourneysHeading">
+      <h2 id="yourJourneysHeading">Your Journeys</h2>
+      {{#if journeys.length}}
+      <ul class="journey-list">
         {{#each journeys}}
-            <li>
-                <a href="/journeys/{{_id}}">{{this.start}} to {{this.destination}}</a>
-            </li>
+        <li><a href="/journeys/{{this._id}}">{{this.start}} to {{this.destination}}</a></li>
         {{/each}}
-    </ul>
-{{else}}
-    <p id="noJourneys">No journeys yet.</p>
-{{/if}}
+      </ul>
+      {{else}}
+      <p class="empty-list">No journeys yet.</p>
+      {{/if}}
+    </section>
 
+    <section aria-labelledby="likedJourneysHeading">
+      <h2 id="likedJourneysHeading">Liked Journeys</h2>
+      {{#if likedJourneys.length}}
+      <ul class="journey-list">
+        {{#each likedJourneys}}
+        <li><a href="/journeys/{{this._id}}">{{this.start}} to {{this.destination}}</a></li>
+        {{/each}}
+      </ul>
+      {{else}}
+      <p class="empty-list">No liked journeys yet.</p>
+      {{/if}}
+    </section>
+  </div>
 </div>

@@ -1,20 +1,20 @@
-<link rel="stylesheet" href="/public/css/pages/create.css">
-<a class="back-to-feed" href="/">Back to feed</a>
+<link rel="stylesheet" href="/public/css/pages/create.css" />
+<a class="back-to-feed" href="/profile">Back to profile</a>
 <h1>Create Journey</h1>
 <form action="/journeys" id="createJourney" method="POST">
-    <label for="start">Start:</label>
-    <input type="text" id="start" name="start" required>
-    <br>
-    <label for="destination">Destination:</label>
-    <input type="text" id="destination" name="destination" required>
-    <br>
-    <label for="description">Description:</label>
-    <textarea id="description" name="description" required></textarea>
-    <br>
-    <label for="hashtags">Hashtags (comma separated):</label>
-    <input type="text" id="hashtags" name="hashtags">
-    <br>
-    <button type="submit">Create Journey</button>
+  <label for="start">Start:</label>
+  <input type="text" id="start" name="start" required />
+  <br />
+  <label for="destination">Destination:</label>
+  <input type="text" id="destination" name="destination" required />
+  <br />
+  <label for="description">Description:</label>
+  <textarea id="description" name="description" required></textarea>
+  <br />
+  <label for="hashtags">Hashtags (comma separated):</label>
+  <input type="text" id="hashtags" name="hashtags" />
+  <br />
+  <button type="submit">Create Journey</button>
 </form>
 
 <script src="/public/js/create.js"></script>

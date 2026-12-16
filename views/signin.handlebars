@@ -1,38 +1,51 @@
-
 <div class="auth-page">
-    <aside class="auth-panel">
-        <div class="top-bar">
-            <a href="/">Home</a>
-        </div>
-        
-        {{#if missingKeys}}
-            <p>User is missing the following fields:</p>
-            <ul>
-                {{#each missingKeys}}
-                    <li>{{this}}</li>
-                {{/each}}
-            </ul>
-        {{/if}}
+  <div class="auth-panel">
+    <h1 class="visually-hidden">Sign In</h1>
+    <div class="top-bar">
+      <a href="/">Home</a>
+    </div>
 
+    {{#if missingKeys}}
+    <p>User is missing the following fields:</p>
+    <ul>
+      {{#each missingKeys}}
+      <li>{{this}}</li>
+      {{/each}}
+    </ul>
+    {{/if}}
 
-        <form id="signin-form" action="/signin" method="POST">
-            <div class="field">
-                <label for="username">Username</label>
-                <input type="text" name="username" id="username" placeholder="Enter your username">
-            </div>
+    <form id="signin-form" action="/signin" method="POST">
+      <div class="field">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          name="username"
+          id="username"
+          placeholder="Enter your username"
+          autocomplete="username"
+        />
+      </div>
 
-            <div class="field">
-                <label for="password">Password</label>
-                <input type="password" name="password" id="password" placeholder="Enter your password">
-            </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          name="password"
+          id="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+        />
+      </div>
 
-            <div id="error" {{#unless error}}hidden{{/unless}}>{{error}}</div>
+      <div id="error" role="alert" {{#unless error}}hidden{{/unless}}>{{error}}</div>
 
-            <button type="submit" name="submitButton" id="submitButton">Sign In</button>
-        </form>
+      <button type="submit" name="submitButton" id="submitButton">
+        Sign In
+      </button>
+    </form>
 
-        <p>Don't have an account? <a href="/register">Register</a></p>
-    </aside>
+    <p>Don't have an account? <a href="/register">Register</a></p>
+  </div>
 
-    <div class="auth-art"></div>
+  <div class="auth-art"></div>
 </div>

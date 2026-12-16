@@ -1,52 +1,78 @@
 <div class="auth-page">
-    <div class="auth-panel">
-        <div class="top-bar">
-            <a href="'#'" class="back-btn" hidden>Back</a>
-            <a href="/">Home</a>
+  <div class="auth-panel">
+    <h1 class="visually-hidden">Register</h1>
+    <div class="top-bar">
+      <button type="button" class="back-btn" hidden>Back</button>
+      <a href="/">Home</a>
+    </div>
+
+    {{#if missingKeys}}
+    <p>User is missing the following fields:</p>
+    <ul>
+      {{#each missingKeys}}
+      <li>{{this}}</li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    <div id="registerError" role="alert" {{#unless error}} hidden{{/unless}}>{{error}}</div>
+
+    <form
+      name="registration-form"
+      id="registration-form"
+      action="/register"
+      method="POST"
+    >
+      <div class="step">
+        <div>
+          <label for="username">Username</label>
+          <input
+            type="text"
+            name="username"
+            id="username"
+            autocomplete="username"
+          />
+        </div>
+        <button type="button" class="next-btn">Next</button>
+      </div>
+
+      <div class="step" hidden>
+        <div>
+          <label for="password">Password</label>
+          <input
+            type="password"
+            name="password"
+            id="password"
+            autocomplete="new-password"
+            aria-describedby="passRules"
+          />
         </div>
 
-        {{#if missingKeys}}
-            <p>User is missing the following fields:</p>
-            <ul>
-                {{#each missingKeys}}
-                    <li>{{this}}</li>
-                {{/each}}
-            </ul>
-        {{/if}}
+        <div>
+          <label for="confirmPassword">Confirm Password</label>
+          <input
+            type="password"
+            name="confirmPassword"
+            id="confirmPassword"
+            autocomplete="new-password"
+          />
+        </div>
 
-        <div id="error" {{#unless error}}hidden{{/unless}}>{{error}}</div>
+        <ul class="pass-rules" id="passRules">
+          <li data-rule="length">At least 8 characters</li>
+          <li data-rule="uppercase">At least one uppercase letter</li>
+          <li data-rule="lowercase">At least one lowercase letter</li>
+          <li data-rule="number">At least one number</li>
+          <li data-rule="special">At least one special character</li>
+          <li data-rule="nospaces">No spaces</li>
+        </ul>
 
-        <form name="registration-form" id="registration-form" action="/register" method="POST">
-            <div class="step">
-                <div>
-                    <label for="username">Username</label>
-                    <input type="text" name="username" id="username" >
-                </div>
-                <button type="button" class="next-btn">Next</button>
-            </div>
+        <button type="submit" name="submitButton" id="submitButton">
+          Submit
+        </button>
+      </div>
+    </form>
 
-            <div class="step" hidden>
-                <div>
-                    <label for="password">Password</label>
-                    <input type="password" name="password" id="password">
-                </div>
-
-                <div>
-                    <label for="confirmPassword">Confirm Password</label>
-                    <input type="password" name="confirmPassword" id="confirmPassword">
-                </div>
-
-                <ul class="pass-rules">
-                    <li data-rule="length">At least 8 characters</li>
-                    <li data-rule="uppercase">At least one uppercase letter</li>
-                    <li data-rule="number">At least one number</li>
-                    <li data-rule="special">At least one special character</li>
-                </ul>
-
-                <button type="submit" name="submitButton" id="submitButton">Submit</button>
-            </div>
-        </form>
-
-        <p>Already have an account? <a href="/signin">Sign in</a></p>
-    </div>
+    <p>Already have an account? <a href="/signin">Sign in</a></p>
+  </div>
 </div>

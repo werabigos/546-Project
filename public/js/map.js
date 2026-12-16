@@ -78,8 +78,9 @@ const createMap = async () => {
         map.fitBounds(coords, {padding:[30,30]});
 
         // add mapPoints to the map
-        for (let point of mapPoints) {
-            const marker = L.marker(point.coordinates).addTo(map);
+        for (const [index, point] of mapPoints.entries()) {
+            const label = `Stop ${index + 1}: ${point.description || point.coordinates.join(", ")}`;
+            const marker = L.marker(point.coordinates, { alt: label, title: label }).addTo(map);
             if (point.photos.length !== 0) {
                 marker.setIcon(L.icon({
                     iconUrl: point.photos[0].imageURL,
