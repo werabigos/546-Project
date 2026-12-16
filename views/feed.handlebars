@@ -17,6 +17,37 @@
     {{/if}}
   </nav>
 
+  {{#if isAuthenticated}}
+  <form id="searchForm" class="search-form" role="search">
+    <label for="query">Search journeys</label>
+    <input type="search" id="query" name="query" />
+
+    <details>
+      <summary>Filters</summary>
+      <div class="search-form">
+        <label for="location">Location (start, destination or stop)</label>
+        <input type="text" id="location" name="location" />
+        <label for="hashtags">Hashtags</label>
+        <input type="text" id="hashtags" name="hashtags" />
+        <label for="startDate">Posted from</label>
+        <input type="date" id="startDate" name="startDate" />
+        <label for="endDate">Posted until</label>
+        <input type="date" id="endDate" name="endDate" />
+        <label for="minLikes">Minimum likes</label>
+        <input type="number" id="minLikes" name="minLikes" min="0" />
+        <label for="sortBy">Sort by</label>
+        <select id="sortBy" name="sortBy">
+          <option value="recent">Most recent</option>
+          <option value="popular">Most liked</option>
+          <option value="oldest">Oldest</option>
+        </select>
+      </div>
+    </details>
+
+    <button type="submit">Search</button>
+  </form>
+  {{/if}}
+
   <div class="feed-controls">
     <button
       type="button"
