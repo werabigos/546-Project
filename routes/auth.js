@@ -44,8 +44,28 @@ const checkPasswordFormatting = (password, varName) => {
     );
 };
 
-router.route('/').get(requireAuthentication, (req, res) => {
-  return res.redirect('/feed');
+router.route('/').get(async (req, res) => {
+  // try to get the user from session
+  const user = req.session.user;
+  let isAuthenticated = false;
+
+  // set fields
+  if (user) isAuthenticated = true;
+
+  try {
+    if (isAuthenticated) {
+      res.render('feed', {
+        title: 'Feed',
+        isAuthenticated: isAuthenticated,
+      });
+    } else {
+      return res.render('feed', {
+        title: 'Feed'
+      });
+    }
+  } catch (e) {
+    return res.status(500).render('error', {title: 'Error', error: 'Internal server error', num: '500'});
+  }
 });
 
 // GET and POST /register must both use redirectIfAuthenticated.

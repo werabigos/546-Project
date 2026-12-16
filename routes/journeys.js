@@ -1,6 +1,5 @@
 import { Router } from "express";
 import * as helpers from "../utils/helpers.js";
-
 import * as journeyData from "../data/journeys.js";
 import { getCommentsByJourneyId } from "../data/comments.js";
 
@@ -9,14 +8,14 @@ import { requireAuthentication,requireJourneyOwnership } from "../middleware.js"
 const router = Router();
 
 router.route("/")
-  .get(async (req, res) => {
+  .get(requireAuthentication, async (req, res) => {
     // Get all journeys
     try{
+        // a user must exist, or we'd be redirected by middleware
+        const userId = req.session.user._id;
         const journeys = await journeyData.getAllJourneys();
         return res.render("journeys/journey", { 
-            title: "Explore Journeys",
-            journeys: journeys,
-            isAuthenticated: Boolean(req.session.user)
+            journeys: journeys
         });
     } catch (e) {
         return res.status(500).render("error", { title: "Error", num: "500", error: e.message });
@@ -125,9 +124,12 @@ router.route("/:journeyId")
   .delete(requireAuthentication,requireJourneyOwnership,async (req, res) => {
     // Delete a specific journey by its ID
     const journeyId = req.journey._id.toString();
+    const userId = req.session.user?._id;
     try{
         await journeyData.deleteJourneyById(journeyId);
-        return res.status(200).json({ deleted: true,
+        return res.status(200).json({ 
+            deleted: true,
+            userId: userId,
             journeyId: journeyId
          });
     } catch (e) {

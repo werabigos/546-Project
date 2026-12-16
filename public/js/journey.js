@@ -1,5 +1,31 @@
 const likeButton = document.getElementById("likeButton");
 const likesCountElement = document.getElementById("likesCount");
+const deleteJourneyButton = document.getElementById("deleteJourney");
+if (deleteJourneyButton) {
+    deleteJourneyButton.addEventListener("click", async () => {
+        const journeyId = deleteJourneyButton.dataset.journeyId;
+        if (!confirm("Are you sure you want to delete this journey?")) return;
+        try {
+            const response = await fetch(`/journeys/${journeyId}`, {
+                method: "DELETE"
+            });
+            if (!response.ok) {
+                throw new Error("Failed to delete journey");
+            }
+            if (response.redirected) {
+                window.location.href = response.url;
+                return;
+            }
+            const result = await response.json();
+            if (result.userId === result.userId && result.deleted) {
+                window.location.href = "/profile";
+                return;
+            }
+        } catch (e) {
+            alert(e.message);
+        }
+    });
+}
 if (likeButton) {
     likeButton.addEventListener("click", async () => {
         const journeyId = likeButton.dataset.journeyId;
@@ -43,6 +69,33 @@ const commentInput = document.getElementById("commentInput");
 const commentError = document.getElementById("commentError");
 const commentsList = document.getElementById("commentsList");
 const noCommentsMsg = document.getElementById("noCommentsMsg");
+const mapPointForm = document.getElementById("mapPointForm");
+const mapPointError = document.getElementById("mapPointError");
+const mapPointFields = document.getElementById("mapPointFields");
+
+if (mapPointForm && mapPointError && mapPointFields) {
+    // mapPoint form submission handling
+    document.getElementById("addMapPoint")?.addEventListener("click", () => {
+        mapPointForm.hidden = !mapPointForm.hidden;
+    });
+    document.getElementById("manualMapPointButton")?.addEventListener("click", () => {
+        mapPointFields.hidden = false;
+    });
+    
+    mapPointForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        // mapPoint manual override
+        const res = await fetch(`/journeys/${mapPointForm.dataset.journeyId}/mapPoints`, {
+            method: "POST",
+            body: new FormData(mapPointForm) // don't set Content-Type
+        });
+        if (res.ok) return location.reload();
+        const result = await res.json();
+        mapPointError.textContent = result.error;
+        if (result.needsManual) mapPointFields.hidden = false;
+    });
+}
 
 if (commentForm && commentInput && commentsList) {
     commentForm.addEventListener("submit", async (event) => {

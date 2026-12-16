@@ -12,9 +12,21 @@
 <div>
     {{#if isOwner}}
         <a href="/journeys/{{journey._id}}/edit">Edit Journey</a>
-        <button id="deleteJourney">Delete Journey</button>
-        <button id="addMapPoint">Add MapPoint</button>
-        
+        <button id="deleteJourney" data-journey-id="{{journey._id}}">Delete Journey</button>
+        <button id="addMapPoint" type="button">Add MapPoint</button>
+        <form id="mapPointForm" data-journey-id="{{journey._id}}" hidden>
+            <input type="file" name="photo">
+            <input type="text" name="description" placeholder="Enter a description for this stop...">
+            <input type="text" name="caption" placeholder="Enter a caption for this photo...">
+            <button type="button" id="manualMapPointButton">Enter details manually</button>
+            <div id="mapPointFields" hidden>
+                <input type="number" name="latitude" step="any" placeholder="Latitude">
+                <input type="number" name="longitude" step="any" placeholder="Longitude">
+                <input type="datetime-local" name="timestamp">
+            </div>
+            <p id="mapPointError"></p>
+            <button type="submit">Save Map Point</button>
+        </form>
     {{/if}}
     {{#if isAuthenticated}}
         {{#if isLiked}}
@@ -40,59 +52,26 @@
 
 
 <section class="map-points">
-    <h2>Map Points</h2>
-    <div class="map-point-grid">
-        {{#each journey.mapPoints}}
-            <details class="map-point-card" 
-            name="map-points" 
-            data-map-point-id="{{this._id}}"
-            >
-            <summary class="map-point-summary">
-                {{#if this.photos.length}}
-                <img src="{{this.photos.[0].imageUrl}}"
-                 alt="{{this.photos.[0].caption}}"
-                 class="cover-photo"
-                 loading="lazy"
-                 >
-                 {{else}}
-                     <div class="cover-photo-placeholder">
-                        No photo available
-                     </div>
-                {{/if}}
-                <h3>{{this.description}}</h3>
-                <p>{{this.photos.length}}</p>
-
-                <span>View Details</span>
-            </summary>
-
-            <div class="map-point-details">
-                <p> Coordinates: {{this.coordinates}}</p>
-                <p> Description: {{this.description}}</p>
-
-                <div class="map-point-photos">
-                    {{#each this.photos}}
-                        <figure class="photo">
-                            <img src="{{this.imageUrl}}" alt="{{this.caption}}" loading="lazy">
-                            <figcaption>{{this.caption}}</figcaption>
-                            <p>{{this.timestamp}}</p>
-                        </figure>
-                    {{/each}}
-                </div>
-
-                {{#if ../isOwner}}
-                    <button type="button" class="upload-photo">Upload Photo</button>
-                    <button type="button" class="delete-photo">Delete Photo</button>
-                    <button type="button" class="edit-map-point">Edit Map Point</button>
-                    <button type="button" class="delete-map-point">Delete Map Point</button>
-                {{/if}}
-            </div>
-            </details>
-        {{else}}
-            <p>No map points available for this journey.</p>
-        {{/each}}            
+    <div id="map" data-journey-id="{{journey._id}}"></div>
+    <div id="mapPointDiv" hidden>
+        <h3 id="mapPointTitle"></h3>
+        <p id="mapPointInfo"></p>
+        <div id="mapPointPhotos"></div>
+        {{#if isOwner}}
+            <form id="editMapPointForm">
+                <input type="text" name="description" placeholder="Enter a description for this stop..">
+                <input type="number" step="any" name="latitude" required>
+                <input type="number" step="any" name="longitude" required>
+                <input type="datetime-local" step="1" name="timestamp" required>
+                <button type="submit">Save Changes</button>
+                <button type="button" id="deleteMapPoint">Delete Map Point</button>
+            </form>
+            <p id="mapPointEditError"></p>
+        {{/if}}
     </div>
 </section>
-<a href="/feed">Back to Feed</a>
+{{!-- <a href="/feed">Back to Feed</a> --}}
+<a href="/routes/users.js"></a>
 
 <section class="comments">
     <h2>Comments</h2>
@@ -118,4 +97,6 @@
 </section>
 
 <script src="/public/js/journey.js"></script>
+<script src="/leaflet/leaflet.js"></script>
+<script src="/public/js/map.js"></script>
 

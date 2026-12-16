@@ -1,0 +1,113 @@
+const mapDiv = document.getElementById('map');
+const editForm = document.getElementById('editMapPointForm');
+const deletePoint = document.getElementById('deleteMapPoint');
+let selectedMapPoint;
+
+// show the selected map point's information and allow the user to edit or delete it
+const showMapPoint = (point) => {
+    selectedMapPoint = point;
+    document.getElementById("mapPointDiv").hidden = false;
+    document.getElementById("mapPointTitle").textContent = point.description || "Map point";
+    document.getElementById("mapPointInfo").textContent =
+        `${point.coordinates.join(", ")} at ${point.timestamp}\n${point.description}`;
+    document.getElementById("mapPointPhotos").replaceChildren(...point.photos.map((p) => {
+        const img = document.createElement("img");
+        img.src = p.imageURL;
+        img.alt = p.caption || "a photo that hasn't been captioned";
+        img.title = p.caption || "";
+        return img;
+    }));
+    if (editForm) {
+        // fill in current information about the point
+        document.getElementById("mapPointEditError").textContent = "";
+        editForm.elements.description.value = point.description;
+        editForm.elements.latitude.value = point.coordinates[0];
+        editForm.elements.longitude.value = point.coordinates[1];
+        editForm.elements.timestamp.value = point.timestamp.replace(" ", "T");
+    }
+};
+
+// send the changes, whether it's updating or deleting the map point
+const updateMapPoint = async (method, body) => {
+    const res = await fetch(`/journeys/${mapDiv.dataset.journeyId}/mapPoints/${selectedMapPoint._id}`, {
+        method,
+        headers: {"Content-Type": "application/json"},
+        body: body && JSON.stringify(body)
+    });
+    if (res.ok) return location.reload();
+    const result = await res.json();
+    document.getElementById("mapPointEditError").textContent = result.error;
+};
+
+if (editForm) {
+    editForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const {description, latitude, longitude, timestamp} = editForm.elements;
+        updateMapPoint("PATCH", {
+            description: description.value,
+            coordinates: [Number(latitude.value), Number(longitude.value)],
+            timestamp: timestamp.value
+        })
+    });
+}
+
+if (deletePoint) {
+    deletePoint.addEventListener("click", () => {
+        if (confirm("Delete this map point?")) updateMapPoint("DELETE");
+    });
+}
+
+const createMap = async () => {
+    // get mapPoints from journeys.js
+    const res = await fetch(`/journeys/${mapDiv.dataset.journeyId}/mapPoints`);
+    if (!res.ok || res.redirected) return;
+    const mapPoints = await res.json();
+
+    // L refers to Leaflet
+    if (mapPoints.length > 0) {
+        const map = L.map(mapDiv).setView(mapPoints[0].coordinates, 13);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        // get coordinates for map bounds/zoom amount
+        // after sorting mapPoints by recency (least recent first)
+        mapPoints.sort((p1, p2) => new Date(p1.timestamp) - new Date(p2.timestamp));
+        const coords = mapPoints.map((p) => p.coordinates);
+        map.fitBounds(coords, {padding:[30,30]});
+
+        // add mapPoints to the map
+        for (let point of mapPoints) {
+            const marker = L.marker(point.coordinates).addTo(map);
+            if (point.photos.length !== 0) {
+                marker.setIcon(L.icon({
+                    iconUrl: point.photos[0].imageURL,
+                    iconSize: [50,50], // force it to be small
+                    iconAnchor: [25,25], // photo spaced from coordinate
+                    popupAnchor: [0,-25], // popup above the photo
+                    tooltipAnchor: [0,-25],
+                    className: "photo-marker"
+                }));
+            }
+            // make all markers clickable
+            marker.on("click", () => showMapPoint(point));
+
+            // mark the first point as the starting point
+            if (point === mapPoints[0]) {
+                marker.bindTooltip("Start", {permanent:true, direction:"top"});
+            }
+            // add the photo caption if it exists, else use the point description
+            // DON'T let users type HTML in here
+            const popup = document.createElement("span");
+            popup.textContent = (point.photos.length>0&&point.photos[0].caption) ?
+                point.photos[0].caption : point.description;
+            if (popup.textContent) marker.bindPopup(popup).openPopup();
+        }
+        
+        // connect points with cool red string path
+        L.polyline(coords, {color: 'red'}).addTo(map);
+    }
+};
+
+if (mapDiv) createMap();

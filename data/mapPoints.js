@@ -12,7 +12,7 @@ export const addMapPoints = async (
     journeyId = helpers.validateObjectId(journeyId, "journeyId");
     coordinates = helpers.validateCoordinates(coordinates);
     if (timestamp !== null) {
-        timestamp = helpers.formatTimestamp(timestamp);
+        timestamp = helpers.formatTimestamp(new Date(timestamp));
     }
     helpers.validateString(description, "description", true)
     description = description.trim();
@@ -55,7 +55,7 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
     }
     const updateData = {};
     if (Object.hasOwn(updatedFields, "description")) {
-        if (helpers.validateString(updatedFields.description, "description")) {
+        if (helpers.validateString(updatedFields.description, "description", true)) {
             throw helpers.inputError("Description must be a string");
         }
         updateData["mapPoints.$.description"] = updatedFields.description.trim();
@@ -67,10 +67,8 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
         updateData["mapPoints.$.coordinates"] = updatedFields.coordinates;
     }
     if( Object.hasOwn(updatedFields, "timestamp")) {
-        if (!helpers.formatTimestamp(updatedFields.timestamp)) {
-            throw helpers.inputError("Invalid timestamp");
-        }
-        updateData["mapPoints.$.timestamp"] = updatedFields.timestamp;
+        updateData["mapPoints.$.timestamp"] =
+            helpers.formatTimestamp(new Date(updatedFields.timestamp));
     }
     if (Object.keys(updateData).length === 0) {
         throw helpers.inputError("No valid fields to update");
@@ -85,7 +83,7 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
         $set: updateData
     }
 );
-    if (updateResult.modifiedCount === 0 || !updateResult.acknowledged) {
+    if (updateResult.matchedCount === 0 || !updateResult.acknowledged) {
         throw helpers.inputError("Failed to update map point");
     }
     if (updateResult.matchedCount === 0) {

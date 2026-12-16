@@ -18,11 +18,11 @@ export const requestLogger = (req, res, next) => {
 // POST /register
 //
 // If NOT authenticated -> next()
-// If authenticated -> redirect to / (home page)
+// If authenticated -> redirect to feed
 export const redirectIfAuthenticated = (req, res, next) => {
   const user = req.session.user;
   if (user) {
-    return res.redirect('/');
+    return res.redirect('/journeys');
   } else next();
 };
 
