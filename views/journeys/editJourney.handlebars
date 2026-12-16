@@ -1,5 +1,5 @@
 <h1>Edit Journey</h1>
-<form id="editJourneyForm" action="/journeys" method="POST">
+<form id="editJourneyForm" action="/journeys/{{journey._id}}" method="POST">
     <label for="start">Start:</label>
     <input type="text" id="start" name="start" value="{{journey.start}}" required>
     <br>

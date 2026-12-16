@@ -12,6 +12,7 @@
         <a href="/journeys/{{journey._id}}/edit">Edit Journey</a>
         <button id="deleteJourney">Delete Journey</button>
         <button id="addMapPoint">Add MapPoint</button>
+        
     {{/if}}
     {{#if isAuthenticated}}
         {{#if isLiked}}
@@ -94,6 +95,7 @@
         {{/each}}            
     </div>
 </section>
+<a href="/feed">Back to Feed</a>
 
 <script src="/public/js/journey.js"></script>
 
