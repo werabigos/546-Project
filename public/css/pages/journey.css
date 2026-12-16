@@ -1,0 +1,241 @@
+.journey-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.journey-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+#backToFeedLink,
+#profileLink {
+  color: #000;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.journey-page h1 {
+  text-align: center;
+  margin: 1rem 0 0.5rem;
+}
+
+.journey-page > p {
+  margin: 0.4rem 0;
+}
+
+.hashtags {
+  text-align: center;
+  margin: 0.5rem 0;
+}
+
+.hashtags span {
+  display: inline-block;
+  margin: 0 0.25rem;
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+/* text-style actions: Edit | Delete | Add MapPoint */
+.owner-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.owner-actions span {
+  color: #6b7280;
+}
+
+.owner-actions a,
+.owner-actions button,
+#deleteJourney,
+#addMapPoint {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #000;
+  font: inherit;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.owner-actions a:hover,
+.owner-actions button:hover {
+  text-decoration: underline;
+}
+
+/* like button: bold text, centered on its own line */
+#likeButton {
+  display: block;
+  margin: 1rem auto 0;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #000;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#likeButton:hover {
+  text-decoration: underline;
+}
+
+/* forms share the auth look: light gray fields, black submit */
+#mapPointForm,
+#editMapPointForm,
+#commentForm {
+  max-width: 340px;
+  margin: 1rem auto;
+}
+
+#mapPointForm label,
+#editMapPointForm label,
+#commentForm label {
+  display: block;
+  margin-top: 0.75rem;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+#mapPointForm input,
+#editMapPointForm input,
+#commentForm textarea {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-top: 0.25rem;
+  padding: 0 0.75rem;
+  border: none;
+  border-radius: 4px;
+  background: #f0f1f4;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+#mapPointForm input[type="file"] {
+  height: auto;
+  padding: 0.4rem 0;
+  background: none;
+}
+
+#commentForm textarea {
+  height: 80px;
+  padding: 0.5rem 0.75rem;
+  resize: vertical;
+}
+
+#mapPointForm button[type="submit"],
+#editMapPointForm button[type="submit"],
+#commentForm button[type="submit"] {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 1rem;
+  border: none;
+  border-radius: 4px;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+#mapPointError,
+#mapPointEditError,
+#commentError {
+  color: #d93025;
+  font-size: 0.85rem;
+  margin: 0.25rem 0 0;
+}
+
+/* map and sections */
+#map {
+  height: 360px;
+  margin: 1rem 0;
+  border-radius: 4px;
+}
+
+.map-points h2,
+.comments h2 {
+  font-size: 1.2rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+#mapPointDiv {
+  margin-top: 1rem;
+}
+
+.map-point-card {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.map-point-summary {
+  cursor: pointer;
+}
+
+.cover-photo {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+}
+
+.cover-photo-placeholder {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.map-point-details p {
+  margin: 0.25rem 0;
+}
+
+.map-point-photos figure {
+  margin: 0.75rem 0;
+}
+
+.map-point-photos img {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+}
+
+#commentsList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.comment-item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.comment-item p {
+  margin: 0.25rem 0;
+}
+
+#noCommentsMsg {
+  color: #6b7280;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+a {
+  color: #000;
+  text-decoration: none;
+  font-weight: bold;
+}

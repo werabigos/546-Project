@@ -1,5 +1,9 @@
+<div class="journey-page">
+<link rel="stylesheet" href="/public/css/pages/journey.css">
 <a id="backToFeedLink" href="/">Feed</a>
+<span>|</span>
 <a id="profileLink" href="/profile">Profile</a>
+
 <h1>{{journey.start}} to {{journey.destination}}</h1>
 <p>{{journey.description}}</p>
 <p>Created on: {{journey.createdOn}}</p>
@@ -25,7 +29,9 @@
 <div>
   {{#if isOwner}}
   <a href="/journeys/{{journey._id}}/edit">Edit Journey</a>
+  <span>|</span>
   <button id="deleteJourney" data-journey-id="{{journey._id}}">Delete Journey</button>
+  <span>|</span>
   <button
     id="addMapPoint"
     type="button"
@@ -174,11 +180,11 @@
     method="POST"
     data-journey-id="{{journey._id}}"
   >
-    <label for="commentInput">Your comment</label>
     <textarea
       id="commentInput"
       name="comment"
       aria-describedby="commentError"
+      placeholder="Write your comment here..."
       required
     ></textarea>
     <p id="commentError" role="alert" hidden></p>
@@ -275,3 +281,4 @@
 <script src="/public/js/journey.js"></script>
 <script src="/leaflet/leaflet.js"></script>
 <script src="/public/js/map.js"></script>
+</div>
