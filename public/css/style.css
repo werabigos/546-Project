@@ -37,6 +37,12 @@
     color: #2563eb;
 }
 
+.cover-photo,
+.photo img {
+    max-width: 100px;
+    height: auto;
+}
+
 @media (max-width: 400px) {
     .journeys-container {
         grid-template-columns: 1fr;

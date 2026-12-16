@@ -12,7 +12,7 @@ export const addMapPoints = async (
     journeyId = helpers.validateObjectId(journeyId, "journeyId");
     coordinates = helpers.validateCoordinates(coordinates);
     if (timestamp !== null) {
-        timestamp = helpers.formatTimestamp(timestamp);
+        timestamp = helpers.formatTimestamp(new Date(timestamp));
     }
     helpers.validateString(description, "description", true)
     description = description.trim();
@@ -85,7 +85,7 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
         $set: updateData
     }
 );
-    if (updateResult.modifiedCount === 0 || !updateResult.acknowledged) {
+    if (updateResult.matchedCount === 0 || !updateResult.acknowledged) {
         throw helpers.inputError("Failed to update map point");
     }
     if (updateResult.matchedCount === 0) {

@@ -4,9 +4,23 @@ import {
     requireJourneyOwnership
 } from "../middleware.js";
 import * as mapPointsData from "../data/mapPoints.js";
-import * as journeysData from "../data/journeys.js";
-import * as helpers from "../utils/helpers.js";
+import * as photosData from "../data/photos.js";
+import exifr from "exifr";
+import multer from "multer";
+import path from "path";
+import { randomUUID } from "crypto";
 const router = Router({ mergeParams: true });
+
+// multer setup for photos
+const upload = multer({
+    storage: multer.diskStorage({
+        destination: "public/photos",
+        filename: (req, file, cb) => 
+            cb(null, randomUUID() + path.extname(file.originalname).toLowerCase())
+    }),
+    limits: { fileSize: 10 * 1024 * 1024},
+    // TODO file filter for png, jpeg, heic..
+});
 
 // Routes for all map points within a specific journey
 router.route("/")
@@ -25,7 +39,7 @@ router.route("/")
             })
         }
     })
-    .post(requireAuthentication,requireJourneyOwnership, async (req, res) => {
+    .post(requireAuthentication,requireJourneyOwnership, upload.single("photo"), async (req, res) => {
         // Add a map point
         try{
             if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
@@ -34,8 +48,31 @@ router.route("/")
                 });
             }
             const journeyId = req.params.journeyId;
-            const { coordinates, timestamp, description } = req.body;
-            const newMapPoint = await mapPointsData.addMapPoints(journeyId, coordinates, timestamp, description);
+            // parse photo for metadata
+            const metadata = (req.file && await exifr.parse(req.file.path)) || {};
+            const {latitude, longitude, timestamp, description="", caption=""} = req.body;
+            let lat;
+            let long;
+            let time;
+            // convert lat, long to numbers from strings
+            if (latitude) lat = Number(latitude); else lat = metadata.latitude;
+            if (longitude) long = Number(longitude); else long = metadata.longitude;
+            if (timestamp) time = timestamp; else time = metadata.DateTimeOriginal;
+
+            // require user to enter info manually if metadata doesn't go through
+            const missing = [];
+            if (lat === undefined) missing.push("latitude");
+            if (long === undefined) missing.push("longitude");
+            if (!time) missing.push("time photo was taken");
+            if (missing.length > 0) {
+                // tell user what they need to enter manually
+                return res.status(400).json({error: `Please enter: ${missing.join(", ")}`, needsManual: true});
+            }
+
+            const newMapPoint = await mapPointsData.addMapPoints(journeyId, [lat, long], description, time);
+            if (req.file) {
+                await photosData.addPhoto(journeyId, newMapPoint._id.toString(), `/public/photos/${req.file.filename}`, time, caption);
+            }
             return res.status(201).json(newMapPoint);
         }catch(e){
             const status = e.status ?? (e.isInputError ? 400 : 500);

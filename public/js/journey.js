@@ -43,6 +43,33 @@ const commentInput = document.getElementById("commentInput");
 const commentError = document.getElementById("commentError");
 const commentsList = document.getElementById("commentsList");
 const noCommentsMsg = document.getElementById("noCommentsMsg");
+const mapPointForm = document.getElementById("mapPointForm");
+const mapPointError = document.getElementById("mapPointError");
+const mapPointFields = document.getElementById("mapPointFields");
+
+if (mapPointForm && mapPointError && mapPointFields) {
+    // mapPoint form submission handling
+    document.getElementById("addMapPoint")?.addEventListener("click", () => {
+        mapPointForm.hidden = !mapPointForm.hidden;
+    });
+    document.getElementById("manualMapPointButton")?.addEventListener("click", () => {
+        mapPointFields.hidden = false;
+    });
+    
+    mapPointForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        // mapPoint manual override
+        const res = await fetch(`/journeys/${mapPointForm.dataset.journeyId}/mapPoints`, {
+            method: "POST",
+            body: new FormData(mapPointForm) // don't set Content-Type
+        });
+        if (res.ok) return location.reload();
+        const result = await res.json();
+        mapPointError.textContent = result.error;
+        if (result.needsManual) mapPointFields.hidden = false;
+    });
+}
 
 if (commentForm && commentInput && commentsList) {
     commentForm.addEventListener("submit", async (event) => {
@@ -66,7 +93,7 @@ if (commentForm && commentInput && commentsList) {
 
         const submitButton = commentForm.querySelector('button[type="submit"]');
         if (submitButton) submitButton.disabled = true;
-
+        
         try {
             const response = await fetch(`/journeys/${encodeURIComponent(journeyId)}/comments`, {
                 method: "POST",

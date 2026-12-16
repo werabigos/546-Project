@@ -13,8 +13,19 @@
     {{#if isOwner}}
         <a href="/journeys/{{journey._id}}/edit">Edit Journey</a>
         <button id="deleteJourney">Delete Journey</button>
-        <button id="addMapPoint">Add MapPoint</button>
-        
+        <button id="addMapPoint" type="button">Add MapPoint</button>
+        <form id="mapPointForm" data-journey-id="{{journey._id}}" hidden>
+            <input type="file" name="photo">
+            <input type="text" name="caption" placeholder="Enter a caption...">
+            <button type="button" id="manualMapPointButton">Enter details manually</button>
+            <div id="mapPointFields" hidden>
+                <input type="number" name="latitude" step="any" placeholder="Latitude">
+                <input type="number" name="longitude" step="any" placeholder="Longitude">
+                <input type="datetime-local" name="timestamp">
+            </div>
+            <p id="mapPointError"></p>
+            <button type="submit">Save Map Point</button>
+        </form>
     {{/if}}
     {{#if isAuthenticated}}
         {{#if isLiked}}
@@ -40,7 +51,6 @@
 
 
 <section class="map-points">
-    <h2>Map Points</h2>
     <div class="map-point-grid">
         {{#each journey.mapPoints}}
             <details class="map-point-card" 
@@ -49,7 +59,7 @@
             >
             <summary class="map-point-summary">
                 {{#if this.photos.length}}
-                <img src="{{this.photos.[0].imageUrl}}"
+                <img src="{{this.photos.[0].imageURL}}"
                  alt="{{this.photos.[0].caption}}"
                  class="cover-photo"
                  loading="lazy"
@@ -72,15 +82,29 @@
                 <div class="map-point-photos">
                     {{#each this.photos}}
                         <figure class="photo">
-                            <img src="{{this.imageUrl}}" alt="{{this.caption}}" loading="lazy">
+                            <img src="{{this.imageURL}}" alt="{{this.caption}}" loading="lazy">
                             <figcaption>{{this.caption}}</figcaption>
                             <p>{{this.timestamp}}</p>
+                            <p>{{this.gps.latitude}}, {{this.gps.longitude}}</p>
+                            {{#if ../../isOwner}}
+                                <button type="button"
+                                        class="delete-photo"
+                                        data-journey-id="{{../../journey._id}}"
+                                        data-map-point-id="{{../this._id}}"
+                                        data-photo-id="{{this._id}}">Delete Photo</button>
+                            {{/if}}
                         </figure>
                     {{/each}}
                 </div>
 
                 {{#if ../isOwner}}
-                    <button type="button" class="upload-photo">Upload Photo</button>
+                    <form action="/journeys/{{../journey._id}}/mapPoints/{{this._id}}/photos"
+                        method="POST" class="upload-photo-form">
+                        <input type="file" name="photo" accept="image/*" required>
+                        <input type="text" name="caption" placeholder="Photo caption">
+                        <input type="datatime-local" name="timestamp">
+                        <button type="submit" class="upload-photo">Upload Photo</button>
+                    </form>
                     <button type="button" class="delete-photo">Delete Photo</button>
                     <button type="button" class="edit-map-point">Edit Map Point</button>
                     <button type="button" class="delete-map-point">Delete Map Point</button>
