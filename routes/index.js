@@ -5,6 +5,7 @@ import photosRoutes from './photos.js';
 import followRoutes from './follows.js';
 import feedRoutes from './feed.js';
 import commentRoutes from './comments.js';
+import { requireAuthentication } from '../middleware.js';
 
 /**
  *  So the setup will be:
@@ -15,7 +16,7 @@ import commentRoutes from './comments.js';
 
 const constructorMethod = (app) => {
   app.use('/', authRoutes);
-  app.use('/journeys', journeyRoutes);
+  app.use('/journeys', requireAuthentication,journeyRoutes);
   app.use("/journeys/:journeyId/mapPoints", mapPointsRoutes);
   app.use('/journeys/:journeyId/comments', commentRoutes);
   app.use("/journeys/:journeyId/mapPoints/:mapPointId/photos", photosRoutes);
