@@ -93,6 +93,7 @@ router.route("/:journeyId")
             journey: journey,
             isOwner: isOwner,
             isLiked: isLiked,
+            comments: comments,
             isAuthenticated: Boolean(req.session.user),
         });
     }catch (e) {
