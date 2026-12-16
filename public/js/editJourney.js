@@ -37,7 +37,7 @@ editJourneyForm.addEventListener("submit", async (event) => {
         validateString(start, "start");
         validateString(destination, "destination");
         validateString(description, "description");
-        let hashtagsArray = hashtags.split(",").map(tag => tag.trim()).filter(tag => tag !== "");
+        hashtagsArray = hashtags.split(",").map(tag => tag.trim()).filter(tag => tag !== "");
         if (!Array.isArray(hashtagsArray)) throw inputError(`'hashtags' must be an array`);
     } catch (e) {
         alert(e.message);
