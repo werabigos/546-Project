@@ -68,7 +68,8 @@ router.route("/")
             let metadata = {};
             if (req.file) {
                 try {
-                    metadata = (await exifr.parse(req.file.path)) || {};
+                    // close "file" after reading, or app will crash on photo upload
+                    metadata = (await exifr.parse(await fs.promises.readFile(req.file.path))) || {};
                 } catch {
                     metadata = {};
                 }
