@@ -64,7 +64,8 @@ router.route("/")
                 // try to get the metadata if user didn't provide timestamp
                 else {
                     try {
-                        const metadata = await exifr.parse(req.file.path, ['DateTimeOriginal']);
+                        // close "file" after reading to avoid crashing on photo upload
+                        const metadata = await exifr.parse(await readFile(req.file.path), ['DateTimeOriginal']);
                         if (metadata && metadata.DateTimeOriginal) {
                             timestamp = metadata.DateTimeOriginal;
                         }
