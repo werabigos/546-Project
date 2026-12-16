@@ -27,3 +27,85 @@ if (likeButton) {
         }
     });
 }
+
+const escapeHtml = (str) => {
+    if (str === null || str === undefined) return "";
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+};
+
+const commentForm = document.getElementById("commentForm");
+const commentInput = document.getElementById("commentInput");
+const commentError = document.getElementById("commentError");
+const commentsList = document.getElementById("commentsList");
+const noCommentsMsg = document.getElementById("noCommentsMsg");
+
+if (commentForm && commentInput && commentsList) {
+    commentForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const journeyId = commentForm.dataset.journeyId;
+        const commentText = commentInput.value.trim();
+
+        if (commentError) {
+            commentError.textContent = "";
+            commentError.hidden = true;
+        }
+
+        if (!commentText) {
+            if (commentError) {
+                commentError.textContent = "Comment cannot be empty.";
+                commentError.hidden = false;
+            }
+            return;
+        }
+
+        const submitButton = commentForm.querySelector('button[type="submit"]');
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+            const response = await fetch(`/journeys/${encodeURIComponent(journeyId)}/comments`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                body: JSON.stringify({ comment: commentText })
+            });
+
+            if (response.redirected) {
+                window.location.href = response.url;
+                return;
+            }
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Failed to add comment");
+            }
+
+            const createdDate = data.createdOn ? new Date(data.createdOn).toLocaleString() : "";
+            const html = `
+                <li class="comment-item" data-comment-id="${escapeHtml(data._id)}">
+                    <p><strong>${escapeHtml(data.username)}</strong>${createdDate ? ` - ${escapeHtml(createdDate)}` : ""}</p>
+                    <p>${escapeHtml(data.comment)}</p>
+                </li>
+            `;
+
+            commentsList.insertAdjacentHTML("afterbegin", html);
+            if (noCommentsMsg) noCommentsMsg.hidden = true;
+            commentInput.value = "";
+        } catch (e) {
+            if (commentError) {
+                commentError.textContent = e.message || "Error adding comment";
+                commentError.hidden = false;
+            }
+        } finally {
+            if (submitButton) submitButton.disabled = false;
+        }
+    });
+}

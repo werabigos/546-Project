@@ -2,6 +2,7 @@ import { Router } from "express";
 import * as helpers from "../utils/helpers.js";
 
 import * as journeyData from "../data/journeys.js";
+import { getCommentsByJourneyId } from "../data/comments.js";
 
 import { requireAuthentication,requireJourneyOwnership } from "../middleware.js";
 
@@ -83,6 +84,7 @@ router.route("/:journeyId")
     }
     try{
         const journey = await journeyData.getJourneyById(journeyId);
+        const comments = await getCommentsByJourneyId(journeyId);
         const currentUserId = req.session.user?._id;
         const isOwner = currentUserId === journey.userId.toString();
         const isLiked = currentUserId ? await journeyData.isLikedJourneyByUser(currentUserId, journeyId) : false;
