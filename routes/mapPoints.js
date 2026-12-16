@@ -11,6 +11,7 @@ import multer from "multer";
 import path from "path";
 import { randomUUID } from "crypto";
 const router = Router({ mergeParams: true });
+import { readFile } from "node:fs/promises";
 
 const uploadDir = "public/photos";
 fs.mkdirSync(uploadDir, { recursive: true });
@@ -68,7 +69,8 @@ router.route("/")
             let metadata = {};
             if (req.file) {
                 try {
-                    metadata = (await exifr.parse(req.file.path)) || {};
+                    const buffer = await readFile(req.file.path);
+                    metadata = (await exifr.parse(buffer)) || {};
                 } catch {
                     metadata = {};
                 }
@@ -96,6 +98,7 @@ router.route("/")
             if (req.file) {
                 await photosData.addPhoto(journeyId, newMapPoint._id.toString(), `/public/photos/${req.file.filename}`, time, caption);
             }
+            
             return res.status(201).json(newMapPoint);
         }catch(e){
             const status = e.status ?? (e.isInputError ? 400 : 500);

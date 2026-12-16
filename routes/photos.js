@@ -5,6 +5,7 @@ import multer from "multer";
 import path from "path";
 import { randomUUID } from "crypto";
 import * as photosData from "../data/photos.js";
+import { readFile } from "node:fs/promises";
 
 import {
     requireAuthentication,
@@ -64,7 +65,8 @@ router.route("/")
                 // try to get the metadata if user didn't provide timestamp
                 else {
                     try {
-                        const metadata = await exifr.parse(req.file.path, ['DateTimeOriginal']);
+                        const buffer = await readFile(req.file.path);
+                        const metadata = await exifr.parse(buffer, ['DateTimeOriginal']);
                         if (metadata && metadata.DateTimeOriginal) {
                             timestamp = metadata.DateTimeOriginal;
                         }
