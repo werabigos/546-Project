@@ -93,7 +93,7 @@ if (commentForm && commentInput && commentsList) {
 
         const submitButton = commentForm.querySelector('button[type="submit"]');
         if (submitButton) submitButton.disabled = true;
-        
+
         try {
             const response = await fetch(`/journeys/${encodeURIComponent(journeyId)}/comments`, {
                 method: "POST",

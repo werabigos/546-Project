@@ -16,7 +16,8 @@
         <button id="addMapPoint" type="button">Add MapPoint</button>
         <form id="mapPointForm" data-journey-id="{{journey._id}}" hidden>
             <input type="file" name="photo">
-            <input type="text" name="caption" placeholder="Enter a caption...">
+            <input type="text" name="description" placeholder="Enter a description for this stop...">
+            <input type="text" name="caption" placeholder="Enter a caption for this photo...">
             <button type="button" id="manualMapPointButton">Enter details manually</button>
             <div id="mapPointFields" hidden>
                 <input type="number" name="latitude" step="any" placeholder="Latitude">
@@ -51,69 +52,22 @@
 
 
 <section class="map-points">
-    <div class="map-point-grid">
-        {{#each journey.mapPoints}}
-            <details class="map-point-card" 
-            name="map-points" 
-            data-map-point-id="{{this._id}}"
-            >
-            <summary class="map-point-summary">
-                {{#if this.photos.length}}
-                <img src="{{this.photos.[0].imageURL}}"
-                 alt="{{this.photos.[0].caption}}"
-                 class="cover-photo"
-                 loading="lazy"
-                 >
-                 {{else}}
-                     <div class="cover-photo-placeholder">
-                        No photo available
-                     </div>
-                {{/if}}
-                <h3>{{this.description}}</h3>
-                <p>{{this.photos.length}}</p>
-
-                <span>View Details</span>
-            </summary>
-
-            <div class="map-point-details">
-                <p> Coordinates: {{this.coordinates}}</p>
-                <p> Description: {{this.description}}</p>
-
-                <div class="map-point-photos">
-                    {{#each this.photos}}
-                        <figure class="photo">
-                            <img src="{{this.imageURL}}" alt="{{this.caption}}" loading="lazy">
-                            <figcaption>{{this.caption}}</figcaption>
-                            <p>{{this.timestamp}}</p>
-                            <p>{{this.gps.latitude}}, {{this.gps.longitude}}</p>
-                            {{#if ../../isOwner}}
-                                <button type="button"
-                                        class="delete-photo"
-                                        data-journey-id="{{../../journey._id}}"
-                                        data-map-point-id="{{../this._id}}"
-                                        data-photo-id="{{this._id}}">Delete Photo</button>
-                            {{/if}}
-                        </figure>
-                    {{/each}}
-                </div>
-
-                {{#if ../isOwner}}
-                    <form action="/journeys/{{../journey._id}}/mapPoints/{{this._id}}/photos"
-                        method="POST" class="upload-photo-form">
-                        <input type="file" name="photo" accept="image/*" required>
-                        <input type="text" name="caption" placeholder="Photo caption">
-                        <input type="datatime-local" name="timestamp">
-                        <button type="submit" class="upload-photo">Upload Photo</button>
-                    </form>
-                    <button type="button" class="delete-photo">Delete Photo</button>
-                    <button type="button" class="edit-map-point">Edit Map Point</button>
-                    <button type="button" class="delete-map-point">Delete Map Point</button>
-                {{/if}}
-            </div>
-            </details>
-        {{else}}
-            <p>No map points available for this journey.</p>
-        {{/each}}            
+    <div id="map" data-journey-id="{{journey._id}}"></div>
+    <div id="mapPointDiv" hidden>
+        <h3 id="mapPointTitle"></h3>
+        <p id="mapPointInfo"></p>
+        <div id="mapPointPhotos"></div>
+        {{#if isOwner}}
+            <form id="editMapPointForm">
+                <input type="text" name="description" placeholder="Enter a description for this stop..">
+                <input type="number" step="any" name="latitude" required>
+                <input type="number" step="any" name="longitude" required>
+                <input type="datetime-local" step="1" name="timestamp" required>
+                <button type="submit">Save Changes</button>
+                <button type="button" id="deleteMapPoint">Delete Map Point</button>
+            </form>
+            <p id="mapPointEditError"></p>
+        {{/if}}
     </div>
 </section>
 <a href="/feed">Back to Feed</a>
@@ -142,4 +96,6 @@
 </section>
 
 <script src="/public/js/journey.js"></script>
+<script src="/leaflet/leaflet.js"></script>
+<script src="/public/js/map.js"></script>
 
