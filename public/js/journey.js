@@ -1,5 +1,31 @@
 const likeButton = document.getElementById("likeButton");
 const likesCountElement = document.getElementById("likesCount");
+const deleteJourneyButton = document.getElementById("deleteJourney");
+if (deleteJourneyButton) {
+    deleteJourneyButton.addEventListener("click", async () => {
+        const journeyId = deleteJourneyButton.dataset.journeyId;
+        if (!confirm("Are you sure you want to delete this journey?")) return;
+        try {
+            const response = await fetch(`/journeys/${journeyId}`, {
+                method: "DELETE"
+            });
+            if (!response.ok) {
+                throw new Error("Failed to delete journey");
+            }
+            if (response.redirected) {
+                window.location.href = response.url;
+                return;
+            }
+            const result = await response.json();
+            if (result.userId === result.userId && result.deleted) {
+                window.location.href = "/profile";
+                return;
+            }
+        } catch (e) {
+            alert(e.message);
+        }
+    });
+}
 if (likeButton) {
     likeButton.addEventListener("click", async () => {
         const journeyId = likeButton.dataset.journeyId;

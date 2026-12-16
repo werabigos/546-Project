@@ -12,7 +12,7 @@
 <div>
     {{#if isOwner}}
         <a href="/journeys/{{journey._id}}/edit">Edit Journey</a>
-        <button id="deleteJourney">Delete Journey</button>
+        <button id="deleteJourney" data-journey-id="{{journey._id}}">Delete Journey</button>
         <button id="addMapPoint" type="button">Add MapPoint</button>
         <form id="mapPointForm" data-journey-id="{{journey._id}}" hidden>
             <input type="file" name="photo">
@@ -70,7 +70,8 @@
         {{/if}}
     </div>
 </section>
-<a href="/feed">Back to Feed</a>
+{{!-- <a href="/feed">Back to Feed</a> --}}
+<a href="/routes/users.js"></a>
 
 <section class="comments">
     <h2>Comments</h2>
