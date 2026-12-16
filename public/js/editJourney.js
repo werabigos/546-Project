@@ -1,4 +1,12 @@
-let editJourneyForm = document.getElementById("editJourneyForm");
+const editJourneyForm = document.getElementById("editJourneyForm");
+/**
+ * Creates an input error with a custom message.
+ */
+const inputError = (message) =>
+    Object.assign(new Error(message), { isInputError: true });
+
+
+
 /**
  * Validates a string input. Generally, do not use this to validate passwords 
  * @param {string} string - The string to validate.
@@ -6,7 +14,7 @@ let editJourneyForm = document.getElementById("editJourneyForm");
  * @param {boolean} canBeEmpty - whether the string can be empty
  * @throws {Error} an inputError if something went wrong.
  */
-export const validateString = (string, varName, canBeEmpty=false) => {
+const validateString = (string, varName, canBeEmpty=false) => {
     if (string === null || typeof string === "undefined") 
         throw inputError(`'${varName}' cannot be null or undefined`);
     if (typeof string != "string") throw inputError(`${varName} must be of type string!`);
