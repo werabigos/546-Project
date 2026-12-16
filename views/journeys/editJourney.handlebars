@@ -1,18 +1,18 @@
 <h1>Edit Journey</h1>
 <form id="editJourneyForm" action="/journeys/{{journey._id}}" method="POST">
-    <label for="start">Start:</label>
-    <input type="text" id="start" name="start" value="{{journey.start}}" required>
-    <br>
-    <label for="destination">Destination:</label>
-    <input type="text" id="destination" name="destination" value="{{journey.destination}}" required>
-    <br>
-    <label for="description">Description:</label>
-    <textarea id="description" name="description" required>{{journey.description}}</textarea>
-    <br>
-    <label for="hashtags">Hashtags (comma separated):</label>
-    <input type="text" id="hashtags" name="hashtags" value="{{journey.hashtags}}">
-    <br>
-    <button type="submit">Update Journey</button>
+  <label for="start">Start:</label>
+  <input type="text" id="start" name="start" value="{{journey.start}}" required />
+  <br />
+  <label for="destination">Destination:</label>
+  <input type="text" id="destination" name="destination" value="{{journey.destination}}" required />
+  <br />
+  <label for="description">Description:</label>
+  <textarea id="description" name="description" required>{{journey.description}}</textarea>
+  <br />
+  <label for="hashtags">Hashtags (comma separated):</label>
+  <input type="text" id="hashtags" name="hashtags" value="{{journey.hashtags}}" />
+  <br />
+  <button type="submit">Update Journey</button>
 </form>
 
 <script src="/public/js/editJourney.js"></script>

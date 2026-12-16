@@ -1,11 +1,10 @@
-<link rel="stylesheet" href="/public/css/pages/profile.css">
+<link rel="stylesheet" href="/public/css/pages/profile.css" />
 
 <div id="profileView">
-
-<div class="profile-header">
+  <div class="profile-header">
     <div class="profile-links">
-        <a id="backToFeedLink" href="/">Back to feed</a>
-        <a id="signoutLink" href="/signout">Sign out</a>
+      <a id="backToFeedLink" href="/">Feed</a>
+      <a id="signoutLink" href="/signout">Sign out</a>
     </div>
     <p id="welcome">{{username}}</p>
 </div>
@@ -28,18 +27,21 @@
 
 <p id="createdOnMessage">You've been journeying with us since {{createdOn}}</p>
 
-<a id="createJourneyLink" href="/journeys/create"> + Create a journey</a>
-<h2>Your Journeys</h2>
-{{#if journeys.length}}
-    <ul id="profileJourneys">
-        {{#each journeys}}
-            <li>
-                <a href="/journeys/{{_id}}">{{this.start}} to {{this.destination}}</a>
-            </li>
-        {{/each}}
-    </ul>
-{{else}}
-    <p id="noJourneys">No journeys yet.</p>
-{{/if}}
+  <p id="createdOnMessage">You've been journeying with us since {{createdOn}}</p>
 
+  <a id="createJourneyLink" href="/journeys/create">
+    <span aria-hidden="true">+</span> Create a journey</a
+  >
+  <h2>Your Journeys</h2>
+  {{#if journeys.length}}
+  <ul id="profileJourneys">
+    {{#each journeys}}
+    <li>
+      <a href="/journeys/{{_id}}">{{this.start}} to {{this.destination}}</a>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p id="noJourneys">No journeys yet.</p>
+  {{/if}}
 </div>

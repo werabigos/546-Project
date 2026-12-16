@@ -91,7 +91,7 @@ Add images background images?
 }
 
 .auth-panel input::placeholder {
-  color: #888;
+  color: #5f6368;
 }
 
 .auth-panel input.invalid {
@@ -103,6 +103,18 @@ Add images background images?
   margin-top: 0.4rem;
   background: #000;
   color: #fff;
+}
+
+.auth-panel button.back-btn {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: #000;
+  font-weight: bold;
+  font-size: 1.1rem;
+  cursor: pointer;
 }
 
 .field-status {
@@ -131,7 +143,7 @@ Add images background images?
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1px solid #9ca3af;
+  border: 1px solid #6b7280;
   box-sizing: border-box;
 }
 
