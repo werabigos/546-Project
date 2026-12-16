@@ -100,7 +100,10 @@ export const getAllJourneys = async () => {
 export const getJourneysByUserId = async (userId) => {
     userId = helpers.validateObjectId(userId, "userId");
     const journeysCollection = await journeys();
-    const userJourneys = await journeysCollection.find({ userId: new ObjectId(userId) }).sort({ createdOn: -1 }).toArray();
+    const userJourneys = await journeysCollection
+        .find({ userId: new ObjectId(userId) })
+        .sort({ createdOn: -1, _id: -1 })
+        .toArray();
     return userJourneys;
 };
 

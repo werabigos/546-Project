@@ -1,4 +1,5 @@
 import express from "express";
+import { ObjectId } from "mongodb";
 import { requireAuthentication } from "../middleware.js";
 import * as helpers from "../utils/helpers.js";
 import { journeys } from "../config/mongoCollections.js";
@@ -9,10 +10,11 @@ router.route("/profile").get(requireAuthentication, async (req, res) => {
   const user = req.session.user;
   if (!user) return res.redirect("/");
   try {
+    const cleanUserId = helpers.validateObjectId(user._id, "userId");
     const journeysCollection = await journeys();
     const userJourneys = await journeysCollection
-      .find({ userId: helpers.validateObjectId(user._id) })
-      .sort({ createdAt: -1 })
+      .find({ userId: new ObjectId(cleanUserId) })
+      .sort({ createdAt: -1, _id: -1 })
       .toArray();
 
     res.render("profile", {
