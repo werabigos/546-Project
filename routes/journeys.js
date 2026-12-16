@@ -13,7 +13,7 @@ router.route("/")
     // Get all journeys
     try{
         const journeys = await journeyData.getAllJourneys();
-        return res.render("journeys/journeys", { 
+        return res.render("journeys/journey", { 
             title: "Explore Journeys",
             journeys: journeys,
             isAuthenticated: Boolean(req.session.user)
