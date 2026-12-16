@@ -1,5 +1,5 @@
 (() => {
-  const createForm = document.querySelector('form[action="/journeys"]');
+  const createForm = document.getElementById("createJourney");
   const startInput = document.getElementById("start");
   const destinationInput = document.getElementById("destination");
   const descriptionInput = document.getElementById("description");
@@ -114,6 +114,7 @@
       if (hashtagsInput) {
         hashtagsInput.value = tags.join(", ");
       }
+      createForm.submit();
     } catch (e) {
       event.preventDefault();
       showError(e.message);
