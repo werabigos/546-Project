@@ -42,15 +42,39 @@ if (registrationForm) {
     input.setAttribute("aria-invalid", String(isInvalid));
   };
 
+  const usernameProblem = (name) => {
+    if (name.length < 3) return "Username must be at least 3 characters.";
+    if (name.length > 50) return "Username must be 50 characters or fewer.";
+    if (!/^[A-Za-z0-9_]+$/.test(name))
+      return "Username can only use letters, numbers, and underscores.";
+    return "";
+  };
+
+  const setFieldMessage = (input, message) => {
+    const wrap = input.closest("div");
+    wrap.querySelector(".field-error")?.remove();
+    if (!message) return;
+
+    const msg = document.createElement("p");
+    msg.className = "field-error";
+    msg.textContent = message;
+    input.after(msg);
+  };
+
   const validateStep = (i) => {
     const f = registrationForm.elements;
-    const checks =
-      i === 0
-        ? [[f.username, USERNAME_RE.test(f.username.value.trim())]]
-        : [
-            [f.password, PASSWORD_RE.test(f.password.value)],
-            [f.confirmPassword, f.password.value === f.confirmPassword.value],
-          ];
+
+    if (i === 0) {
+      const problem = usernameProblem(f.username.value.trim());
+      setInvalid(f.username, Boolean(problem));
+      setFieldMessage(f.username, problem);
+      return !problem;
+    }
+
+    const checks = [
+      [f.password, PASSWORD_RE.test(f.password.value)],
+      [f.confirmPassword, f.password.value === f.confirmPassword.value],
+    ];
 
     let ok = true;
     checks.forEach(([input, valid]) => {
@@ -64,17 +88,6 @@ if (registrationForm) {
     steps.forEach((s, idx) => (s.hidden = idx !== i));
     backLink.hidden = i === 0;
     currentStep = i;
-  };
-
-  const setFieldMessage = (input, message) => {
-    const wrap = input.closest("div");
-    wrap.querySelector(".field-error")?.remove();
-    if (!message) return;
-
-    const msg = document.createElement("p");
-    msg.className = "field-error";
-    msg.textContent = message;
-    input.after(msg);
   };
 
   const goNext = async () => {
