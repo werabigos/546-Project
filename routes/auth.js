@@ -29,29 +29,8 @@ const checkPasswordFormatting = (password, varName) => {
   if (!password.match(/[^A-Za-z0-9]/)) throw helpers.inputError(`${varName} needs at least one special character (besides a space)`);
 };
 
-router.route('/').get(async (req, res) => {
-  // try to get the user from session
-  const user = req.session.user;
-  let isAuthenticated = false;
-
-  // set fields
-  if (user) isAuthenticated = true;
-
-  try {
-    if (isAuthenticated) {
-      res.render('feed', {
-        title: 'Home',
-        isAuthenticated: isAuthenticated,
-      });
-    } else {
-      res.render('feed', {
-        title: 'Home',
-        isAuthenticated: isAuthenticated
-      });
-    }
-  } catch (e) {
-    return res.status(500).render('error', {title: 'Error', error: 'Internal server error', num: '500'});
-  }
+router.route('/').get(requireAuthentication, (req, res) => {
+  return res.redirect('/feed');
 });
 
 // GET and POST /register must both use redirectIfAuthenticated.
