@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { requireAuthentication } from "../middleware.js";
 import * as helpers from "../utils/helpers.js";
 import { journeys } from "../config/mongoCollections.js";
+import { getLikedJourneysByUserId } from "../data/journeys.js";
 
 const router = express.Router();
 // GET /profile uses requireAuthentication.
@@ -17,13 +18,20 @@ router.route("/profile").get(requireAuthentication, async (req, res) => {
       .sort({ createdAt: -1, _id: -1 })
       .toArray();
 
+    const likedIds = await getLikedJourneysByUserId(cleanUserId);
+    const likedJourneys = await journeysCollection
+      .find({ _id: { $in: likedIds.map((id) => new ObjectId(id)) } })
+      .sort({ createdOn: -1, _id: -1 })
+      .toArray();
+
     res.render("profile", {
       title: "Profile",
       isAuthenticated: true,
       displayPreferences: user.displayPreferences,
       createdOn: helpers.formatMDY(new Date(user.createdOn)),
       username: user.username,
-      journeys: userJourneys
+      journeys: userJourneys,
+      likedJourneys
     });
   } catch (e) {
     return res

@@ -14,16 +14,31 @@
   <a id="createJourneyLink" href="/journeys/create">
     <span aria-hidden="true">+</span> Create a journey</a
   >
-  <h2>Your Journeys</h2>
-  {{#if journeys.length}}
-  <ul id="profileJourneys">
-    {{#each journeys}}
-    <li>
-      <a href="/journeys/{{_id}}">{{this.start}} to {{this.destination}}</a>
-    </li>
-    {{/each}}
-  </ul>
-  {{else}}
-  <p id="noJourneys">No journeys yet.</p>
-  {{/if}}
+  <div class="profile-columns">
+    <section aria-labelledby="yourJourneysHeading">
+      <h2 id="yourJourneysHeading">Your Journeys</h2>
+      {{#if journeys.length}}
+      <ul class="journey-list">
+        {{#each journeys}}
+        <li><a href="/journeys/{{this._id}}">{{this.start}} to {{this.destination}}</a></li>
+        {{/each}}
+      </ul>
+      {{else}}
+      <p class="empty-list">No journeys yet.</p>
+      {{/if}}
+    </section>
+
+    <section aria-labelledby="likedJourneysHeading">
+      <h2 id="likedJourneysHeading">Liked Journeys</h2>
+      {{#if likedJourneys.length}}
+      <ul class="journey-list">
+        {{#each likedJourneys}}
+        <li><a href="/journeys/{{this._id}}">{{this.start}} to {{this.destination}}</a></li>
+        {{/each}}
+      </ul>
+      {{else}}
+      <p class="empty-list">No liked journeys yet.</p>
+      {{/if}}
+    </section>
+  </div>
 </div>
