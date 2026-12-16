@@ -4,10 +4,11 @@
   const destinationInput = document.getElementById("destination");
   const descriptionInput = document.getElementById("description");
   const hashtagsInput = document.getElementById("hashtags");
+  const tagFriendsSection = document.getElementById("tagFriendsSection");
+  const tagFriendsList = document.getElementById("tagFriendsList");
 
   if (!createForm) return;
 
-  //create an inline error container above the form
   let errorBox = document.getElementById("error");
   if (!errorBox) {
     errorBox = document.createElement("div");
@@ -17,7 +18,6 @@
     createForm.parentNode.insertBefore(errorBox, createForm);
   }
 
-  //a live hashtag preview element right after the hashtags input
   let hashtagPreview = document.getElementById("hashtagPreview");
   if (!hashtagPreview && hashtagsInput) {
     hashtagPreview = document.createElement("div");
@@ -68,6 +68,41 @@
     return tags;
   };
 
+  const loadFollowingFriends = async () => {
+    if (!tagFriendsSection || !tagFriendsList) return;
+    try {
+      const res = await fetch("/follows/me/following", {
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const friends = Array.isArray(data.following) ? data.following : [];
+      if (friends.length === 0) return;
+
+      tagFriendsList.innerHTML = "";
+      for (const friend of friends) {
+        const label = document.createElement("label");
+        label.style.display = "inline-flex";
+        label.style.alignItems = "center";
+        label.style.gap = "0.35rem";
+        label.style.marginRight = "0.85rem";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "taggedFriends";
+        checkbox.value = friend._id;
+
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(`@${friend.username}`));
+        tagFriendsList.appendChild(label);
+      }
+      tagFriendsSection.hidden = false;
+    } catch {
+    }
+  };
+
+  loadFollowingFriends();
+
   if (hashtagsInput && hashtagPreview) {
     hashtagsInput.addEventListener("input", () => {
       try {
@@ -82,7 +117,7 @@
     });
   }
 
-  createForm.addEventListener("submit", (event) => {
+  createForm.addEventListener("submit", async (event) => {
     clearError();
 
     try {
@@ -114,7 +149,50 @@
       if (hashtagsInput) {
         hashtagsInput.value = tags.join(", ");
       }
-      createForm.submit();
+
+      const selectedFriendIds = Array.from(
+        createForm.querySelectorAll('input[name="taggedFriends"]:checked')
+      ).map((cb) => cb.value);
+
+      if (selectedFriendIds.length === 0) {
+        createForm.submit();
+        return;
+      }
+
+      event.preventDefault();
+
+      const body = new URLSearchParams();
+      body.set("start", cleanStart);
+      body.set("destination", cleanDestination);
+      body.set("description", cleanDescription);
+      body.set("hashtags", tags.join(", "));
+
+      const createRes = await fetch("/journeys", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(),
+      });
+
+      if (!createRes.ok) {
+        throw new Error("Failed to create journey");
+      }
+
+      const match = createRes.url.match(/\/journeys\/([a-f0-9]{24})/i);
+      if (match && match[1]) {
+        const newJourneyId = match[1];
+        await fetch(`/follows/journeys/${newJourneyId}/tags`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({ friendIds: selectedFriendIds }),
+        });
+        window.location.href = `/journeys/${newJourneyId}`;
+        return;
+      }
+
+      window.location.href = createRes.url || "/";
     } catch (e) {
       event.preventDefault();
       showError(e.message);
