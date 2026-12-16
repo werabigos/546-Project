@@ -14,6 +14,7 @@ app.engine('handlebars', exphbs.engine({defaultLayout: 'main'}));
 app.set('view engine', 'handlebars');
 
 app.use('/public', express.static('public'));
+app.use('/leaflet', express.static('node_modules/leaflet/dist'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

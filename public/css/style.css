@@ -38,9 +38,18 @@
 }
 
 .cover-photo,
-.photo img {
+.photo img,
+img {
     max-width: 100px;
     height: auto;
+}
+
+#map {
+    height: 400px;
+}
+
+.photo-marker {
+    object-fit: cover; 
 }
 
 @media (max-width: 400px) {

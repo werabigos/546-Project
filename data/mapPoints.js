@@ -55,7 +55,7 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
     }
     const updateData = {};
     if (Object.hasOwn(updatedFields, "description")) {
-        if (helpers.validateString(updatedFields.description, "description")) {
+        if (helpers.validateString(updatedFields.description, "description", true)) {
             throw helpers.inputError("Description must be a string");
         }
         updateData["mapPoints.$.description"] = updatedFields.description.trim();
@@ -67,10 +67,8 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
         updateData["mapPoints.$.coordinates"] = updatedFields.coordinates;
     }
     if( Object.hasOwn(updatedFields, "timestamp")) {
-        if (!helpers.formatTimestamp(updatedFields.timestamp)) {
-            throw helpers.inputError("Invalid timestamp");
-        }
-        updateData["mapPoints.$.timestamp"] = updatedFields.timestamp;
+        updateData["mapPoints.$.timestamp"] =
+            helpers.formatTimestamp(new Date(updatedFields.timestamp));
     }
     if (Object.keys(updateData).length === 0) {
         throw helpers.inputError("No valid fields to update");
