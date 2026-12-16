@@ -71,13 +71,11 @@
 
                 <div class="map-point-photos">
                     {{#each this.photos}}
-                        {{#unless @first}}
                         <figure class="photo">
                             <img src="{{this.imageUrl}}" alt="{{this.caption}}" loading="lazy">
                             <figcaption>{{this.caption}}</figcaption>
                             <p>{{this.timestamp}}</p>
                         </figure>
-                        {{/unless}}
                     {{/each}}
                 </div>
 
@@ -94,3 +92,5 @@
         {{/each}}            
     </div>
 </section>
+
+

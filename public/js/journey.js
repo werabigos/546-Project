@@ -1,5 +1,4 @@
 const likeButton = document.getElementById("likeButton");
-
 if (likeButton) {
     likeButton.addEventListener("click", async () => {
         const journeyId = likeButton.dataset.journeyId;
