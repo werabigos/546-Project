@@ -34,7 +34,7 @@ router.route("/profile").get(requireAuthentication, async (req, res) => {
       createdOn: helpers.formatMDY(new Date(user.createdOn)),
       username: user.username,
       journeys: userJourneys,
-      likedJourneys
+      likedJourneys,
       followersCount: followers?.length ?? 0,
       followingCount: following?.length ?? 0,
       isOwnProfile: true,
