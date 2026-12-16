@@ -5,6 +5,7 @@ const displayError = (form, message) => {
     box = document.createElement("p");
     box.id = "clientError";
     box.className = "error";
+    box.setAttribute("role", "alert");
     form.prepend(box);
   }
   box.textContent = message;
@@ -19,14 +20,29 @@ if (registrationForm) {
   const steps = registrationForm.querySelectorAll(".step");
   const backLink = document.querySelector(".back-btn");
   const passInput = registrationForm.elements.password;
+  const ruleItems = registrationForm.querySelectorAll(".pass-rules li");
   let currentStep = 0;
 
   const passRules = {
     length: (v) => v.length >= 8,
     uppercase: (v) => /[A-Z]/.test(v),
+    lowercase: (v) => /[a-z]/.test(v),
     number: (v) => /\d/.test(v),
     special: (v) => /[^A-Za-z0-9\s]/.test(v),
+    nospaces: (v) => v.length > 0 && !/\s/.test(v),
   };
+
+  // screen reader text for each rule, plus a running count
+  ruleItems.forEach((li) => {
+    const state = document.createElement("span");
+    state.className = "rule-state visually-hidden";
+    state.textContent = " (not met)";
+    li.append(state);
+  });
+  const ruleSummary = document.createElement("p");
+  ruleSummary.className = "visually-hidden";
+  ruleSummary.setAttribute("role", "status");
+  registrationForm.querySelector(".pass-rules").after(ruleSummary);
 
   const setInvalid = (input, isInvalid) => {
     const wrap = input.closest("div");
@@ -52,13 +68,27 @@ if (registrationForm) {
 
   const setFieldMessage = (input, message) => {
     const wrap = input.closest("div");
+    const errorId = `${input.id}-error`;
+    const describedBy = (input.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .filter((id) => id && id !== errorId);
     wrap.querySelector(".field-error")?.remove();
-    if (!message) return;
 
-    const msg = document.createElement("p");
-    msg.className = "field-error";
-    msg.textContent = message;
-    input.after(msg);
+    if (message) {
+      const msg = document.createElement("p");
+      msg.id = errorId;
+      msg.className = "field-error";
+      msg.setAttribute("role", "alert");
+      msg.textContent = message;
+      input.after(msg);
+      describedBy.push(errorId);
+    }
+
+    if (describedBy.length) {
+      input.setAttribute("aria-describedby", describedBy.join(" "));
+    } else {
+      input.removeAttribute("aria-describedby");
+    }
   };
 
   const validateStep = (i) => {
@@ -72,13 +102,22 @@ if (registrationForm) {
     }
 
     const checks = [
-      [f.password, PASSWORD_RE.test(f.password.value)],
-      [f.confirmPassword, f.password.value === f.confirmPassword.value],
+      [
+        f.password,
+        PASSWORD_RE.test(f.password.value),
+        "Password does not meet all the requirements.",
+      ],
+      [
+        f.confirmPassword,
+        f.password.value === f.confirmPassword.value,
+        "Passwords do not match.",
+      ],
     ];
 
     let ok = true;
-    checks.forEach(([input, valid]) => {
+    checks.forEach(([input, valid, message]) => {
       setInvalid(input, !valid);
+      setFieldMessage(input, valid ? "" : message);
       if (!valid) ok = false;
     });
     return ok;
@@ -88,10 +127,18 @@ if (registrationForm) {
     steps.forEach((s, idx) => (s.hidden = idx !== i));
     backLink.hidden = i === 0;
     currentStep = i;
+    steps[i].querySelector("input").focus();
+  };
+
+  const focusFirstInvalid = () => {
+    steps[currentStep].querySelector('[aria-invalid="true"]')?.focus();
   };
 
   const goNext = async () => {
-    if (!validateStep(currentStep)) return;
+    if (!validateStep(currentStep)) {
+      focusFirstInvalid();
+      return;
+    }
 
     if (currentStep === 0) {
       const usernameInput = registrationForm.elements.username;
@@ -99,6 +146,7 @@ if (registrationForm) {
         if (await usernameTaken(usernameInput.value.trim())) {
           setInvalid(usernameInput, true);
           setFieldMessage(usernameInput, "Username already taken.");
+          usernameInput.focus();
           return;
         }
       } catch (e) {
@@ -107,6 +155,7 @@ if (registrationForm) {
           usernameInput,
           "Could not check username. Please try again.",
         );
+        usernameInput.focus();
         return;
       }
       setFieldMessage(usernameInput, "");
@@ -136,13 +185,20 @@ if (registrationForm) {
     if (!(step0Ok && step1Ok)) {
       e.preventDefault();
       showStep(step0Ok ? 1 : 0);
+      focusFirstInvalid();
     }
   });
 
   passInput.addEventListener("input", () => {
-    registrationForm.querySelectorAll(".pass-rules li").forEach((li) => {
-      li.classList.toggle("met", passRules[li.dataset.rule](passInput.value));
+    let metCount = 0;
+    ruleItems.forEach((li) => {
+      const met = passRules[li.dataset.rule](passInput.value);
+      li.classList.toggle("met", met);
+      li.querySelector(".rule-state").textContent = met ? " (met)" : " (not met)";
+      if (met) metCount++;
     });
+    const summary = `${metCount} of ${ruleItems.length} password requirements met`;
+    if (ruleSummary.textContent !== summary) ruleSummary.textContent = summary;
   });
 }
 

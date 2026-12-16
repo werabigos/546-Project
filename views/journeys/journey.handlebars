@@ -1,102 +1,193 @@
-<a id="backToFeedLink" href="/">Back to feed</a>
-<a id="profileLink" href="/profile">Back to profile</a>
+<a id="backToFeedLink" href="/">Feed</a>
+<a id="profileLink" href="/profile">Profile</a>
 <h1>{{journey.start}} to {{journey.destination}}</h1>
 <p>{{journey.description}}</p>
 <p>Created on: {{journey.createdOn}}</p>
-<p>Likes: <span id="likesCount">{{journey.likesCount}}</span></p>
+<p aria-live="polite" aria-atomic="true">
+  Likes: <span id="likesCount">{{journey.likesCount}}</span>
+</p>
 <div class="hashtags">
-    {{#each journey.hashtags}}
-        <span>#{{this}}</span>
-    {{/each}}
+  {{#each journey.hashtags}}
+  <span>#{{this}}</span>
+  {{/each}}
 </div>
 <div>
-    {{#if isOwner}}
-        <a href="/journeys/{{journey._id}}/edit">Edit Journey</a>
-        <button id="deleteJourney" data-journey-id="{{journey._id}}">Delete Journey</button>
-        <button id="addMapPoint" type="button">Add MapPoint</button>
-        <form id="mapPointForm" data-journey-id="{{journey._id}}" hidden>
-            <input type="file" name="photo">
-            <input type="text" name="description" placeholder="Enter a description for this stop...">
-            <input type="text" name="caption" placeholder="Enter a caption for this photo...">
-            <button type="button" id="manualMapPointButton">Enter details manually</button>
-            <div id="mapPointFields" hidden>
-                <input type="number" name="latitude" step="any" placeholder="Latitude">
-                <input type="number" name="longitude" step="any" placeholder="Longitude">
-                <input type="datetime-local" name="timestamp">
-            </div>
-            <p id="mapPointError"></p>
-            <button type="submit">Save Map Point</button>
-        </form>
-    {{/if}}
-    {{#if isAuthenticated}}
-        {{#if isLiked}}
-            <button type="button"  
-                    id="likeButton"
-                    data-journey-id="{{journey._id}}"
-                    data-liked="true"
-                    >Unlike</button>
-        {{else}}
-            <button type="button" 
-                    id="likeButton" 
-                    data-journey-id="{{journey._id}}"
-                    data-liked="false">Like</button>
-        {{/if}}
-    {{else}}
-        <p>
-            <a href="/signin">Sign in</a>
-            to like or comment on this journey.
-        </p>
-    {{/if}}
+  {{#if isOwner}}
+  <a href="/journeys/{{journey._id}}/edit">Edit Journey</a>
+  <button id="deleteJourney" data-journey-id="{{journey._id}}">Delete Journey</button>
+  <button
+    id="addMapPoint"
+    type="button"
+    aria-expanded="false"
+    aria-controls="mapPointForm"
+  >
+    Add MapPoint
+  </button>
+  <form id="mapPointForm" data-journey-id="{{journey._id}}" hidden>
+    <label for="newStopPhoto">Photo</label>
+    <input type="file" id="newStopPhoto" name="photo" />
+    <label for="newStopDescription">Stop description</label>
+    <input
+      type="text"
+      id="newStopDescription"
+      name="description"
+      placeholder="Enter a description for this stop..."
+    />
+    <label for="newStopCaption">Photo caption</label>
+    <input
+      type="text"
+      id="newStopCaption"
+      name="caption"
+      placeholder="Enter a caption for this photo..."
+    />
+    <button
+      type="button"
+      id="manualMapPointButton"
+      aria-expanded="false"
+      aria-controls="mapPointFields"
+    >
+      Enter details manually
+    </button>
+    <div id="mapPointFields" hidden>
+      <label for="newStopLatitude">Latitude</label>
+      <input
+        type="number"
+        id="newStopLatitude"
+        name="latitude"
+        step="any"
+        placeholder="Latitude"
+      />
+      <label for="newStopLongitude">Longitude</label>
+      <input
+        type="number"
+        id="newStopLongitude"
+        name="longitude"
+        step="any"
+        placeholder="Longitude"
+      />
+      <label for="newStopTimestamp">Date and time</label>
+      <input type="datetime-local" id="newStopTimestamp" name="timestamp" />
+    </div>
+    <p id="mapPointError" role="alert"></p>
+    <button type="submit">Save Map Point</button>
+  </form>
+  {{/if}}
+  {{#if isAuthenticated}}
+  {{#if isLiked}}
+  <button
+    type="button"
+    id="likeButton"
+    data-journey-id="{{journey._id}}"
+    data-liked="true"
+  >
+    Unlike
+  </button>
+  {{else}}
+  <button
+    type="button"
+    id="likeButton"
+    data-journey-id="{{journey._id}}"
+    data-liked="false"
+  >
+    Like
+  </button>
+  {{/if}}
+  {{else}}
+  <p>
+    <a href="/signin">Sign in</a>
+    to like or comment on this journey.
+  </p>
+  {{/if}}
 </div>
 
-
-
 <section class="map-points">
-    <div id="map" data-journey-id="{{journey._id}}"></div>
-    <div id="mapPointDiv" hidden>
-        <h3 id="mapPointTitle"></h3>
-        <p id="mapPointInfo"></p>
-        <div id="mapPointPhotos"></div>
-        {{#if isOwner}}
-            <form id="editMapPointForm">
-                <input type="text" name="description" placeholder="Enter a description for this stop..">
-                <input type="number" step="any" name="latitude" required>
-                <input type="number" step="any" name="longitude" required>
-                <input type="datetime-local" step="1" name="timestamp" required>
-                <button type="submit">Save Changes</button>
-                <button type="button" id="deleteMapPoint">Delete Map Point</button>
-            </form>
-            <p id="mapPointEditError"></p>
-        {{/if}}
-    </div>
+  <h2 class="visually-hidden">Route map</h2>
+  <div
+    id="map"
+    data-journey-id="{{journey._id}}"
+    role="region"
+    aria-label="Map of journey stops"
+  ></div>
+  <div id="mapPointDiv" hidden>
+    <h3 id="mapPointTitle">Stop details</h3>
+    <p id="mapPointInfo"></p>
+    <div id="mapPointPhotos"></div>
+    {{#if isOwner}}
+    <form id="editMapPointForm">
+      <label for="editStopDescription">Stop description</label>
+      <input
+        type="text"
+        id="editStopDescription"
+        name="description"
+        placeholder="Enter a description for this stop.."
+      />
+      <label for="editStopLatitude">Latitude</label>
+      <input
+        type="number"
+        id="editStopLatitude"
+        step="any"
+        name="latitude"
+        required
+      />
+      <label for="editStopLongitude">Longitude</label>
+      <input
+        type="number"
+        id="editStopLongitude"
+        step="any"
+        name="longitude"
+        required
+      />
+      <label for="editStopTimestamp">Date and time</label>
+      <input
+        type="datetime-local"
+        id="editStopTimestamp"
+        step="1"
+        name="timestamp"
+        required
+      />
+      <button type="submit">Save Changes</button>
+      <button type="button" id="deleteMapPoint">Delete Map Point</button>
+    </form>
+    <p id="mapPointEditError" role="alert"></p>
+    {{/if}}
+  </div>
 </section>
 {{!-- <a href="/feed">Back to Feed</a> --}}
-<a href="/routes/users.js"></a>
 
 <section class="comments">
-    <h2>Comments</h2>
-    {{#if isAuthenticated}}
-        <form id="commentForm" action="/journeys/{{journey._id}}/comments" method="POST" data-journey-id="{{journey._id}}">
-            <textarea id="commentInput" name="comment" required></textarea>
-            <p id="commentError" hidden></p>
-            <button type="submit">Add Comment</button>
-        </form>
-    {{else}}
-        <p><a href="/signin">Sign in</a> to leave a comment.</p>
-    {{/if}}
+  <h2>Comments</h2>
+  {{#if isAuthenticated}}
+  <form
+    id="commentForm"
+    action="/journeys/{{journey._id}}/comments"
+    method="POST"
+    data-journey-id="{{journey._id}}"
+  >
+    <label for="commentInput">Your comment</label>
+    <textarea
+      id="commentInput"
+      name="comment"
+      aria-describedby="commentError"
+      required
+    ></textarea>
+    <p id="commentError" role="alert" hidden></p>
+    <button type="submit">Add Comment</button>
+  </form>
+  {{else}}
+  <p><a href="/signin">Sign in</a> to leave a comment.</p>
+  {{/if}}
 
-    <ul id="commentsList">
-        {{#each comments}}
-            <li class="comment-item" data-comment-id="{{this._id}}">
-                <p><strong>{{this.username}}</strong> - {{this.createdOn}}</p>
-                <p>{{this.comment}}</p>
-            </li>
-        {{/each}}
-    </ul>
-    <p id="noCommentsMsg" {{#if comments.length}}hidden{{/if}}>No comments yet.</p>
+  <ul id="commentsList">
+    {{#each comments}}
+    <li class="comment-item" data-comment-id="{{this._id}}">
+      <p><strong>{{this.username}}</strong> - {{this.createdOn}}</p>
+      <p>{{this.comment}}</p>
+    </li>
+    {{/each}}
+  </ul>
+  <p id="noCommentsMsg" {{#if comments.length}}hidden{{/if}}>No comments yet.</p>
 </section>
 
 <script src="/public/js/journey.js"></script>
 <script src="/leaflet/leaflet.js"></script>
 <script src="/public/js/map.js"></script>
-

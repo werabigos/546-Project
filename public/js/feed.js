@@ -25,7 +25,6 @@
   const setStatus = (message, isError = false) => {
     if (!feedStatus) return;
     feedStatus.textContent = message;
-    feedStatus.hidden = !message;
     feedStatus.className = isError ? "feed-status error" : "feed-status";
   };
 

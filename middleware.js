@@ -22,7 +22,7 @@ export const requestLogger = (req, res, next) => {
 export const redirectIfAuthenticated = (req, res, next) => {
   const user = req.session.user;
   if (user) {
-    return res.redirect('/journeys');
+    return res.redirect('/feed');
   } else next();
 };
 

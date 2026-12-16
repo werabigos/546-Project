@@ -116,7 +116,7 @@ router
     } catch (e) {
       return res
         .status(400)
-        .render("register", { title: "Register", num: "400", error: e });
+        .render("register", { title: "Register", num: "400", error: e.message });
     }
     // new: check that confirmPassword and password are the same value
     if (password !== confirmPassword)
@@ -206,7 +206,7 @@ router
     } catch (e) {
       return res
         .status(400)
-        .render("signin", { title: "Sign In", num: "400", error: e });
+        .render("signin", { title: "Sign In", num: "400", error: e.message });
     }
 
     // call authenticateUser
