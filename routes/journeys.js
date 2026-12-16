@@ -124,9 +124,12 @@ router.route("/:journeyId")
   .delete(requireAuthentication,requireJourneyOwnership,async (req, res) => {
     // Delete a specific journey by its ID
     const journeyId = req.journey._id.toString();
+    const userId = req.session.user?._id;
     try{
         await journeyData.deleteJourneyById(journeyId);
-        return res.status(200).json({ deleted: true,
+        return res.status(200).json({ 
+            deleted: true,
+            userId: userId,
             journeyId: journeyId
          });
     } catch (e) {
