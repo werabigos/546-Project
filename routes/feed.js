@@ -9,6 +9,8 @@ import { requireAuthentication } from "../middleware.js";
 
 const router = Router();
 
+router.use(requireAuthentication);
+
 const wantsJson = (req) =>
   req.xhr ||
   (req.headers.accept && req.headers.accept.includes("application/json"));
@@ -43,13 +45,13 @@ const parseFeedOptions = (query) => {
   return options;
 };
 
-// GET /feed, the default friends feed if signed in, otherwise it will be recommended
+// GET /feed - Default feed (friends feed if non-empty, otherwise recommended)
 router.get("/", async (req, res) => {
   const user = req.session.user;
-  const isAuthenticated = Boolean(user);
-
+  let currentUserId;
   let options;
   try {
+    currentUserId = validateObjectId(user._id, "userId");
     options = parseFeedOptions(req.query);
   } catch (e) {
     if (wantsJson(req)) {
@@ -63,54 +65,33 @@ router.get("/", async (req, res) => {
   }
 
   try {
-    if (isAuthenticated) {
-      const currentUserId = validateObjectId(user._id, "userId");
-      const friendsJourneys = await getFriendsFeed(currentUserId, {
-        limit: options.limit,
-        skip: options.skip,
-      });
+    const friendsJourneys = await getFriendsFeed(currentUserId, {
+      limit: options.limit,
+      skip: options.skip,
+    });
 
-      if (friendsJourneys.length > 0) {
-        if (wantsJson(req)) {
-          return res.status(200).json({
-            feedType: "friends",
-            count: friendsJourneys.length,
-            journeys: friendsJourneys,
-          });
-        }
-
-        return res.render("home", {
-          title: "Friends Feed",
-          isAuthenticated: true,
-          displayPreferences: user.displayPreferences,
+    if (friendsJourneys.length > 0) {
+      if (wantsJson(req)) {
+        return res.status(200).json({
           feedType: "friends",
+          count: friendsJourneys.length,
           journeys: friendsJourneys,
         });
       }
 
-      const recommendedJourneys = await getRecommendedFeed(
-        currentUserId,
-        options
-      );
-
-      if (wantsJson(req)) {
-        return res.status(200).json({
-          feedType: "recommended",
-          count: recommendedJourneys.length,
-          journeys: recommendedJourneys,
-        });
-      }
-
       return res.render("home", {
-        title: "Recommended Feed",
+        title: "Friends Feed",
         isAuthenticated: true,
         displayPreferences: user.displayPreferences,
-        feedType: "recommended",
-        journeys: recommendedJourneys,
+        feedType: "friends",
+        journeys: friendsJourneys,
       });
     }
 
-    const recommendedJourneys = await getRecommendedFeed(null, options);
+    const recommendedJourneys = await getRecommendedFeed(
+      currentUserId,
+      options
+    );
 
     if (wantsJson(req)) {
       return res.status(200).json({
@@ -122,7 +103,8 @@ router.get("/", async (req, res) => {
 
     return res.render("home", {
       title: "Recommended Feed",
-      isAuthenticated: false,
+      isAuthenticated: true,
+      displayPreferences: user.displayPreferences,
       feedType: "recommended",
       journeys: recommendedJourneys,
     });
@@ -148,13 +130,13 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET /feed/recommended, the recommend journeys from unfollowed users ranked by likes
+// GET /feed/recommended - Recommended journeys from unfollowed users ranked by likes
 router.get("/recommended", async (req, res) => {
   const user = req.session.user;
-  const isAuthenticated = Boolean(user);
-
+  let currentUserId;
   let options;
   try {
+    currentUserId = validateObjectId(user._id, "userId");
     options = parseFeedOptions(req.query);
   } catch (e) {
     if (wantsJson(req)) {
@@ -168,9 +150,6 @@ router.get("/recommended", async (req, res) => {
   }
 
   try {
-    const currentUserId = isAuthenticated
-      ? validateObjectId(user._id, "userId")
-      : null;
     const journeys = await getRecommendedFeed(currentUserId, options);
 
     if (wantsJson(req)) {
@@ -183,8 +162,8 @@ router.get("/recommended", async (req, res) => {
 
     return res.render("home", {
       title: "Recommended Feed",
-      isAuthenticated,
-      ...(isAuthenticated && { displayPreferences: user.displayPreferences }),
+      isAuthenticated: true,
+      displayPreferences: user.displayPreferences,
       feedType: "recommended",
       journeys,
     });
@@ -210,12 +189,13 @@ router.get("/recommended", async (req, res) => {
   }
 });
 
-// GET /feed/friends, the journey from mutual followers
-router.get("/friends", requireAuthentication, async (req, res) => {
+// GET /feed/friends - Journeys from mutual followers
+router.get("/friends", async (req, res) => {
+  const user = req.session.user;
   let currentUserId;
   let options;
   try {
-    currentUserId = validateObjectId(req.session.user._id, "userId");
+    currentUserId = validateObjectId(user._id, "userId");
     options = parseFeedOptions(req.query);
   } catch (e) {
     if (wantsJson(req)) {
@@ -245,7 +225,7 @@ router.get("/friends", requireAuthentication, async (req, res) => {
     return res.render("home", {
       title: "Friends Feed",
       isAuthenticated: true,
-      displayPreferences: req.session.user.displayPreferences,
+      displayPreferences: user.displayPreferences,
       feedType: "friends",
       journeys,
     });
@@ -271,12 +251,13 @@ router.get("/friends", requireAuthentication, async (req, res) => {
   }
 });
 
-// GET /feed/following, journeys from all users the signed-in user follows
-router.get("/following", requireAuthentication, async (req, res) => {
+// GET /feed/following - Journeys from all users the signed-in user follows
+router.get("/following", async (req, res) => {
+  const user = req.session.user;
   let currentUserId;
   let options;
   try {
-    currentUserId = validateObjectId(req.session.user._id, "userId");
+    currentUserId = validateObjectId(user._id, "userId");
     options = parseFeedOptions(req.query);
   } catch (e) {
     if (wantsJson(req)) {
@@ -306,7 +287,7 @@ router.get("/following", requireAuthentication, async (req, res) => {
     return res.render("home", {
       title: "Following Feed",
       isAuthenticated: true,
-      displayPreferences: req.session.user.displayPreferences,
+      displayPreferences: user.displayPreferences,
       feedType: "following",
       journeys,
     });
