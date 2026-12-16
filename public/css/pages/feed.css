@@ -162,3 +162,70 @@ a {
   color: #000;
   text-decoration: none;
 }
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 340px;
+  margin: 1rem auto;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.search-row input {
+  flex: 1;
+  height: 36px;
+  padding: 0 0.75rem;
+  border: none;
+  border-radius: 4px;
+  background: #f0f1f4;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.search-row button {
+  height: 36px;
+  padding: 0 0.9rem;
+  border: none;
+  border-radius: 4px;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.filter-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.filter-fields label {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.filter-fields input,
+.filter-fields select {
+  background: #f0f1f4;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.filter-fields input::placeholder {
+  color: #888;
+}
+
+.search-form summary {
+  cursor: pointer;
+  font-weight: bold;
+  padding: 0.25rem 0;
+}
