@@ -52,24 +52,4 @@ router.route("/")
             return res.status(201).json(newPhoto);
         }
     );
-
-router.route("/:photoId") // TODO is this necessary?
-    .get(async (req, res) => {
-        // Get a specific photo
-    })
-    .patch(
-        requireAuthentication,
-        requireJourneyOwnership,
-        async (req, res) => {
-            // Update a photo
-        }
-    )
-    .delete(
-        requireAuthentication,
-        requireJourneyOwnership,
-        async (req, res) => {
-            // Delete a photo
-        }
-    );
-
 export default router;
