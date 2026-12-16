@@ -6,21 +6,37 @@ import {
 import * as mapPointsData from "../data/mapPoints.js";
 import * as photosData from "../data/photos.js";
 import exifr from "exifr";
+import fs from "fs";
 import multer from "multer";
 import path from "path";
 import { randomUUID } from "crypto";
 const router = Router({ mergeParams: true });
 
+const uploadDir = "public/photos";
+fs.mkdirSync(uploadDir, { recursive: true });
+
 // multer setup for photos
 const upload = multer({
     storage: multer.diskStorage({
-        destination: "public/photos",
+        destination: (req, file, cb) => {
+            fs.mkdirSync(uploadDir, { recursive: true });
+            cb(null, uploadDir);
+        },
         filename: (req, file, cb) => 
             cb(null, randomUUID() + path.extname(file.originalname).toLowerCase())
     }),
     limits: { fileSize: 10 * 1024 * 1024},
     // TODO file filter for png, jpeg, heic..
 });
+
+const handlePhotoUpload = (req, res, next) => {
+    upload.single("photo")(req, res, (err) => {
+        if (err) {
+            return res.status(400).json({ error: err.message || "File upload error" });
+        }
+        next();
+    });
+};
 
 // Routes for all map points within a specific journey
 router.route("/")
@@ -39,7 +55,7 @@ router.route("/")
             })
         }
     })
-    .post(requireAuthentication,requireJourneyOwnership, upload.single("photo"), async (req, res) => {
+    .post(requireAuthentication, requireJourneyOwnership, handlePhotoUpload, async (req, res) => {
         // Add a map point
         try{
             if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
@@ -49,20 +65,27 @@ router.route("/")
             }
             const journeyId = req.params.journeyId;
             // parse photo for metadata
-            const metadata = (req.file && await exifr.parse(req.file.path)) || {};
+            let metadata = {};
+            if (req.file) {
+                try {
+                    metadata = (await exifr.parse(req.file.path)) || {};
+                } catch {
+                    metadata = {};
+                }
+            }
             const {latitude, longitude, timestamp, description="", caption=""} = req.body;
             let lat;
             let long;
             let time;
             // convert lat, long to numbers from strings
-            if (latitude) lat = Number(latitude); else lat = metadata.latitude;
-            if (longitude) long = Number(longitude); else long = metadata.longitude;
+            if (latitude !== undefined && latitude !== "") lat = Number(latitude); else lat = metadata.latitude;
+            if (longitude !== undefined && longitude !== "") long = Number(longitude); else long = metadata.longitude;
             if (timestamp) time = timestamp; else time = metadata.DateTimeOriginal;
 
             // require user to enter info manually if metadata doesn't go through
             const missing = [];
-            if (lat === undefined) missing.push("latitude");
-            if (long === undefined) missing.push("longitude");
+            if (lat === undefined || lat === null || Number.isNaN(lat)) missing.push("latitude");
+            if (long === undefined || long === null || Number.isNaN(long)) missing.push("longitude");
             if (!time) missing.push("time photo was taken");
             if (missing.length > 0) {
                 // tell user what they need to enter manually
