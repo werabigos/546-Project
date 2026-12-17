@@ -16,7 +16,7 @@ router.route("/profile").get(requireAuthentication, async (req, res) => {
     const journeysCollection = await journeys();
     const userJourneys = await journeysCollection
       .find({ userId: new ObjectId(cleanUserId) })
-      .sort({ createdAt: -1, _id: -1 })
+      .sort({ createdOn: -1, _id: -1 })
       .toArray();
     const followers = await getFollowers(cleanUserId);
     const following = await getFollowing(cleanUserId);
@@ -66,7 +66,7 @@ router.route("/users/:userId").get(async (req, res) => {
     const journeysCollection = await journeys();
     const targetJourneys = await journeysCollection
       .find({ userId: target._id })
-      .sort({ _id: -1 })
+      .sort({ createdOn: -1, _id: -1 })
       .toArray();
 
     const followers = await getFollowers(targetId);
@@ -89,6 +89,13 @@ router.route("/users/:userId").get(async (req, res) => {
       targetId,
     });
   } catch (e) {
+    if (e.isInputError) {
+      return res.status(400).render("error", {
+        title: "Error",
+        num: "400",
+        error: e.message,
+      });
+    }
     return res.status(500).render("error", {
       title: "Error",
       num: "500",

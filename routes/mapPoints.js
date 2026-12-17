@@ -93,10 +93,14 @@ router.route("/")
                 return res.status(400).json({error: `Please enter: ${missing.join(", ")}`, needsManual: true});
             }
 
+            if (typeof caption !== "string" || caption.trim().length > 500) {
+                return res.status(400).json({ error: "Caption cannot exceed 500 characters" });
+            }
             const newMapPoint = await mapPointsData.addMapPoints(journeyId, [lat, long], description, time);
             if (req.file) {
                 await photosData.addPhoto(journeyId, newMapPoint._id.toString(), `/public/photos/${req.file.filename}`, time, caption);
             }
+            
             return res.status(201).json(newMapPoint);
         }catch(e){
             const status = e.status ?? (e.isInputError ? 400 : 500);

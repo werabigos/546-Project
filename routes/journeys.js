@@ -8,18 +8,8 @@ import { requireAuthentication,requireJourneyOwnership } from "../middleware.js"
 const router = Router();
 
 router.route("/")
-  .get(requireAuthentication, async (req, res) => {
-    // Get all journeys
-    try{
-        // a user must exist, or we'd be redirected by middleware
-        const userId = req.session.user._id;
-        const journeys = await journeyData.getAllJourneys();
-        return res.render("journeys/journey", { 
-            journeys: journeys
-        });
-    } catch (e) {
-        return res.status(500).render("error", { title: "Error", num: "500", error: e.message });
-    }
+  .get(requireAuthentication, (req, res) => {
+    return res.redirect("/feed");
   })
   .post(requireAuthentication,async (req, res) => {
     // Create a new journey
@@ -87,13 +77,22 @@ router.route("/:journeyId")
         const currentUserId = req.session.user?._id;
         const isOwner = currentUserId === journey.userId.toString();
         const isLiked = currentUserId ? await journeyData.isLikedJourneyByUser(currentUserId, journeyId) : false;
-        return res.render("journeys/journey", { 
-            title: "Journey Details",
-            journey: journey,
-            isOwner: isOwner,
-            isLiked: isLiked,
-            comments: comments,
-            isAuthenticated: true
+        const formattedJourney = {
+        ...journey,
+        createdOn: journey.createdOn ? helpers.formatMDY(new Date(journey.createdOn)) : ""
+        };
+        const formattedComments = comments.map((c) => ({
+        ...c,
+        createdOn: c.createdOn ? new Date(c.createdOn).toLocaleString() : ""
+        }));
+
+        return res.render("journeys/journey", {
+        title: "Journey Details",
+        journey: formattedJourney,
+        isOwner,
+        isLiked,
+        comments: formattedComments,
+        isAuthenticated: true
         });
     }catch (e) {
         if (e.status === 404) {
