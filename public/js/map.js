@@ -6,6 +6,12 @@ const photosURL = () => `/journeys/${mapDiv.dataset.journeyId}/mapPoints/${selec
 let selectedMapPoint;
 let selectedPhoto;
 
+const coverOf = (point) => point.photos.find((p) => p._id === point.coverPhoto) ?? point.photos[0];
+const coverPhotoButton = document.getElementById("setCover");
+if (coverPhotoButton) coverPhotoButton.addEventListener("click", () => {
+    sendPhoto(`${photosURL()}/${selectedPhoto._id}/cover`, {method:"PATCH"})
+});
+
 const selectPhoto = (photo) => {
     selectedPhoto = photo;
     const preview = document.getElementById("photoPreview");
@@ -48,7 +54,7 @@ const showMapPoint = (point) => {
         img.addEventListener("click", () => selectPhoto(p));
         return img;
     }));
-    selectPhoto(point.photos[0]);
+    selectPhoto(coverOf(point));
 
     if (editForm) {
         document.getElementById("mapPointEditError").textContent = "";
@@ -144,7 +150,7 @@ const createMap = async () => {
             const marker = L.marker(point.coordinates, { alt: label, title: label }).addTo(map);
             if (point.photos.length !== 0) {
                 marker.setIcon(L.icon({
-                    iconUrl: point.photos[0].imageURL,
+                    iconUrl: coverOf(point).imageURL,
                     iconSize: [50,50], // force it to be small
                     iconAnchor: [25,25], // photo spaced from coordinate
                     popupAnchor: [0,-25], // popup above the photo
@@ -162,7 +168,7 @@ const createMap = async () => {
             // add the photo caption if it exists, else use the point description
             // DON'T let users type HTML in here
             const popup = document.createElement("span");
-            popup.textContent = point.description || point.photos[0]?.caption || "";
+            popup.textContent = point.description || coverOf(point)?.caption || "";
             if (popup.textContent) marker.bindPopup(popup).openPopup();
         }
         // make timeline items

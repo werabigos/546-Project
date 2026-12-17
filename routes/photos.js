@@ -142,4 +142,25 @@ router.route("/:photoId")
             }
         } 
     );
+
+// user is able to set desired cover photo
+router.route("/:photoId/cover")
+    .patch(
+        requireAuthentication,
+        requireJourneyOwnership,
+        async (req, res) => {
+            try {
+                const {journeyId, mapPointId, photoId} = req.params;
+                return res.json(await photosData.setCoverPhoto(journeyId, mapPointId, photoId));
+            } catch (e) {
+                const status = e.status ?? (e.isInputError ? 400 : 500);
+                return res.status(status).json({
+                    error: status === 500
+                        ? "Internal Server error"
+                        : e.message
+                });
+            }
+        }
+    );
+
 export default router;
