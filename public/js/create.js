@@ -15,6 +15,7 @@
     errorBox.id = "error";
     errorBox.className = "error-message";
     errorBox.hidden = true;
+    errorBox.setAttribute("role", "alert");
     createForm.parentNode.insertBefore(errorBox, createForm);
   }
 

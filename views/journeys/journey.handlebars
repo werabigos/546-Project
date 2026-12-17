@@ -1,7 +1,7 @@
 <div class="journey-page">
 <link rel="stylesheet" href="/public/css/pages/journey.css">
 <a id="backToFeedLink" href="/">Feed</a>
-<span>|</span>
+<span aria-hidden="true">|</span>
 <a id="profileLink" href="/profile">Profile</a>
 
 <h1>{{journey.start}} to {{journey.destination}}</h1>
@@ -29,9 +29,9 @@
 <div>
   {{#if isOwner}}
   <a href="/journeys/{{journey._id}}/edit">Edit Journey</a>
-  <span>|</span>
+  <span aria-hidden="true">|</span>
   <button id="deleteJourney" data-journey-id="{{journey._id}}">Delete Journey</button>
-  <span>|</span>
+  <span aria-hidden="true">|</span>
   <button
     id="addMapPoint"
     type="button"
@@ -48,6 +48,7 @@
       type="text"
       id="newStopDescription"
       name="description"
+      maxlength="500"
       placeholder="Enter a description for this stop..."
     />
     <label for="newStopCaption">Photo caption</label>
@@ -55,6 +56,7 @@
       type="text"
       id="newStopCaption"
       name="caption"
+      maxLength="500"
       placeholder="Enter a caption for this photo..."
     />
     <button
@@ -72,6 +74,8 @@
         id="newStopLatitude"
         name="latitude"
         step="any"
+        min="-90"
+        max="90"
         placeholder="Latitude"
       />
       <label for="newStopLongitude">Longitude</label>
@@ -80,6 +84,8 @@
         id="newStopLongitude"
         name="longitude"
         step="any"
+        min="-180"
+        max="180"
         placeholder="Longitude"
       />
       <label for="newStopTimestamp">Date and time</label>
@@ -126,7 +132,7 @@
     aria-label="Map of journey stops"
   ></div>
   <div id="mapPointDiv" hidden>
-    <h3 id="mapPointTitle">Stop details</h3>
+    <h3 id="mapPointTitle" tabindex="-1">Stop details</h3>
     <p id="mapPointInfo"></p>
     <div id="mapPointPhotos"></div>
     {{#if isOwner}}
@@ -143,6 +149,8 @@
         type="number"
         id="editStopLatitude"
         step="any"
+        min="-90"
+        max="90"
         name="latitude"
         required
       />
@@ -151,6 +159,8 @@
         type="number"
         id="editStopLongitude"
         step="any"
+        min="-180"
+        max="180"
         name="longitude"
         required
       />
@@ -180,6 +190,7 @@
     method="POST"
     data-journey-id="{{journey._id}}"
   >
+    <label for="commentInput">Add a comment</label>
     <textarea
       id="commentInput"
       name="comment"

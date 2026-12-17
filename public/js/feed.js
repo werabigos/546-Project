@@ -195,5 +195,8 @@
     loadFeed(currentTab, { append: false });
   } else {
     updateActiveTabUI(currentTab);
+    if (loadMoreBtn) {
+      loadMoreBtn.hidden = currentSkip < PAGE_LIMIT;
+    }
   }
 })();

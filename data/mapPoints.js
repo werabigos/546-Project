@@ -16,6 +16,9 @@ export const addMapPoints = async (
     }
     helpers.validateString(description, "description", true)
     description = description.trim();
+    if (description.length > 500) {
+        throw helpers.inputError("description cannot exceed 500 characters");
+    }
     const newMapPoint = {
         _id: new ObjectId(),
         journeyId: new ObjectId(journeyId),
@@ -55,10 +58,12 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
     }
     const updateData = {};
     if (Object.hasOwn(updatedFields, "description")) {
-        if (helpers.validateString(updatedFields.description, "description", true)) {
-            throw helpers.inputError("Description must be a string");
+        helpers.validateString(updatedFields.description, "description", true);
+        const cleanDesc = updatedFields.description.trim();
+        if (cleanDesc.length > 500) {
+            throw helpers.inputError("description cannot exceed 500 characters");
         }
-        updateData["mapPoints.$.description"] = updatedFields.description.trim();
+        updateData["mapPoints.$.description"] = cleanDesc;
     }
     if (Object.hasOwn(updatedFields, "coordinates")) {
         if (!helpers.validateCoordinates(updatedFields.coordinates)) {

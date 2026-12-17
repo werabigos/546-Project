@@ -6,7 +6,7 @@
       <a id="backToFeedLink" href="/">Feed</a>
       <a id="signoutLink" href="/signout">Sign out</a>
     </div>
-    <p id="welcome">{{username}}</p>
+    <h1 id="welcome">{{username}}</h1>
   </div>
 
   <p id="followCounts">{{followersCount}} followers ⋆ {{followingCount}} following</p>
@@ -25,7 +25,7 @@
   {{/unless}}
   {{/if}}
 
-{{#if isOwnProfile}}
+  {{#if isOwnProfile}}
   <p id="createdOnMessage">You've been journeying with us since {{createdOn}}</p>
 
   <a id="createJourneyLink" href="/journeys/create">
@@ -38,7 +38,11 @@
   <div class="profile-columns">
     <section aria-labelledby="yourJourneysHeading">
       <h2 id="yourJourneysHeading">
-        {{#if isOwnProfile}}Your Journeys{{else}}{{username}}'s Journeys{{/if}}
+        {{#if isOwnProfile}}
+        Your Journeys
+        {{else}}
+        {{username}}'s Journeys
+        {{/if}}
       </h2>
       {{#if journeys.length}}
       <ul class="journey-list">
@@ -51,6 +55,7 @@
       {{/if}}
     </section>
 
+    {{#if isOwnProfile}}
     <section aria-labelledby="likedJourneysHeading">
       <h2 id="likedJourneysHeading">Liked Journeys</h2>
       {{#if likedJourneys.length}}
@@ -63,5 +68,6 @@
       <p class="empty-list">No liked journeys yet.</p>
       {{/if}}
     </section>
+    {{/if}}
   </div>
 </div>

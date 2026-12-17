@@ -74,27 +74,39 @@ const mapPointError = document.getElementById("mapPointError");
 const mapPointFields = document.getElementById("mapPointFields");
 
 if (mapPointForm && mapPointError && mapPointFields) {
-    // mapPoint form submission handling
-    document.getElementById("addMapPoint")?.addEventListener("click", () => {
+    const addMapPointBtn = document.getElementById("addMapPoint");
+    const manualMapPointBtn = document.getElementById("manualMapPointButton");
+
+    addMapPointBtn?.addEventListener("click", () => {
         mapPointForm.hidden = !mapPointForm.hidden;
+        addMapPointBtn.setAttribute("aria-expanded", String(!mapPointForm.hidden));
     });
-    document.getElementById("manualMapPointButton")?.addEventListener("click", () => {
-        mapPointFields.hidden = false;
+
+    manualMapPointBtn?.addEventListener("click", () => {
+        mapPointFields.hidden = !mapPointFields.hidden;
+        manualMapPointBtn.setAttribute("aria-expanded", String(!mapPointFields.hidden));
     });
-    
+
     mapPointForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+        mapPointError.textContent = "";
 
-        // mapPoint manual override
-        const res = await fetch(`/journeys/${mapPointForm.dataset.journeyId}/mapPoints`, {
-            method: "POST",
-            body: new FormData(mapPointForm) // don't set Content-Type
-        });
-        if (res.ok) return location.reload();
-        const result = await res.json();
-        mapPointError.textContent = result.error;
-        if (result.needsManual) mapPointFields.hidden = false;
-    });
+    try {
+      const res = await fetch(`/journeys/${mapPointForm.dataset.journeyId}/mapPoints`, {
+        method: "POST",
+        body: new FormData(mapPointForm)
+      });
+      if (res.ok) return location.reload();
+      const result = await res.json();
+      mapPointError.textContent = result.error || "Failed to add map point";
+      if (result.needsManual) {
+        mapPointFields.hidden = false;
+        manualMapPointBtn?.setAttribute("aria-expanded", "true");
+      }
+    } catch (e) {
+      mapPointError.textContent = e.message || "Failed to add map point";
+    }
+  });
 }
 
 if (commentForm && commentInput && commentsList) {

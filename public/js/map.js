@@ -7,7 +7,9 @@ let selectedMapPoint;
 const showMapPoint = (point) => {
     selectedMapPoint = point;
     document.getElementById("mapPointDiv").hidden = false;
-    document.getElementById("mapPointTitle").textContent = point.description || "Map point";
+    const titleEl = document.getElementById("mapPointTitle");
+    titleEl.textContent = point.description || "Map point";
+    titleEl.focus();
     document.getElementById("mapPointInfo").textContent =
         `${point.coordinates.join(", ")} at ${point.timestamp}\n${point.description}`;
     document.getElementById("mapPointPhotos").replaceChildren(...point.photos.map((p) => {
@@ -18,7 +20,6 @@ const showMapPoint = (point) => {
         return img;
     }));
     if (editForm) {
-        // fill in current information about the point
         document.getElementById("mapPointEditError").textContent = "";
         editForm.elements.description.value = point.description;
         editForm.elements.latitude.value = point.coordinates[0];
@@ -26,6 +27,7 @@ const showMapPoint = (point) => {
         editForm.elements.timestamp.value = point.timestamp.replace(" ", "T");
     }
 };
+
 
 // send the changes, whether it's updating or deleting the map point
 const updateMapPoint = async (method, body) => {
