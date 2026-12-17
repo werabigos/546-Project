@@ -50,6 +50,8 @@ const processPhoto = async (req, photo, i) => {
     const metadata = await exifr.parse(await readFile(photo.path)).catch(() => null);
     const timestamp = metadata?.DateTimeOriginal || [].concat(req.body.photoTimes ?? [])[i];
     if (!timestamp) throw inputError(`Enter a date for "${photo.originalname}".`);
+    // prevent dates in the future
+    if (new Date(timestamp) > new Date()) {throw inputError(`'${photo.originalname}' has a date in the future`)};
     const caption = [].concat(req.body.photoCaptions ?? [])[i] ?? "";
     return [journeyId, mapPointId, `/public/photos/${photo.filename}`, timestamp, caption];
 };

@@ -54,6 +54,16 @@ input[type="file"] + div label {
     height: 50px;
     object-fit: cover;
 }
+#photoPreview {
+    max-width: 250px;
+    max-height: 250px;
+    object-fit: cover;
+}
+#mapPointPhotos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
 
 #map {
     height: 400px;
