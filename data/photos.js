@@ -209,7 +209,7 @@ export const updatePhoto = async (
   if (Object.hasOwn(updateData, 'timestamp')) {
     // prevent dates in the future
     if (new Date(updateData.timestamp) > new Date()) {
-      throw helpers.inputError("Date cannot be in the future");
+      throw inputError("Date cannot be in the future");
     }
     setFields['mapPoints.$[mp].photos.$[ph].timestamp'] = normalizeTimestamp(
       updateData.timestamp
