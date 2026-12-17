@@ -90,6 +90,32 @@ if (deletePoint) {
     });
 }
 
+const makeTimelineItem = (point, map) => {
+    const item = document.createElement("li");
+    const timestamp = document.createElement("time");
+    timestamp.textContent = new Date(point.timestamp).toLocaleString();
+    const title = document.createElement("h3");
+    title.textContent = point.description || "Unnamed stop";
+    const place = document.createElement("p");
+    place.textContent = point.coordinates.join(", ");
+    const previews = point.photos.map((p) => {
+        const img = document.createElement("img");
+        img.src = p.imageURL;
+        img.alt = p.caption || "uncaptioned photo";
+        return img;
+    });
+    const viewStop = document.createElement("button");
+    viewStop.type = "button";
+    viewStop.textContent = "View Stop";
+    viewStop.addEventListener("click", () => {
+        map.panTo(point.coordinates);
+        showMapPoint(point);
+        document.getElementById("mapPointDiv").scrollIntoView({ behavior: "smooth" });
+    })
+    item.append(timestamp, title, place, ...previews, viewStop);
+    return item;
+};
+
 const createMap = async () => {
     // get mapPoints from journeys.js
     const res = await fetch(`/journeys/${mapDiv.dataset.journeyId}/mapPoints`);
@@ -107,6 +133,8 @@ const createMap = async () => {
         // get coordinates for map bounds/zoom amount
         // after sorting mapPoints by recency (least recent first)
         mapPoints.sort((p1, p2) => new Date(p1.timestamp) - new Date(p2.timestamp));
+        // sort photos per map point as well
+        mapPoints.forEach((p) => p.photos.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)));
         const coords = mapPoints.map((p) => p.coordinates);
         map.fitBounds(coords, {padding:[30,30]});
 
@@ -137,6 +165,8 @@ const createMap = async () => {
             popup.textContent = point.description || point.photos[0]?.caption || "";
             if (popup.textContent) marker.bindPopup(popup).openPopup();
         }
+        // make timeline items
+        document.getElementById("timeline").replaceChildren(...mapPoints.map((point) => makeTimelineItem(point, map)));
         
         // connect points with cool red string path
         L.polyline(coords, {color: 'red'}).addTo(map);

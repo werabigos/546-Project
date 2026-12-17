@@ -7,6 +7,7 @@ import path from "path";
 import { randomUUID } from "crypto";
 import {inputError} from '../utils/helpers.js';
 import * as photosData from "../data/photos.js";
+import * as mapPointsData from "../data/mapPoints.js";
 
 import {
     requireAuthentication,
@@ -107,6 +108,10 @@ router.route("/:photoId")
                     photoId,
                     update
                 );
+                if (timestamp) {
+                    const photos = await photosData.getPhotosByMapPoint(journeyId, mapPointId); // already sorted
+                    await mapPointsData.updateMapPoint(journeyId, mapPointId, { timestamp: photos[0].timestamp });
+                }
                 return res.status(201).json(newPhoto);
             } catch (e) {
                 const status = e.status ?? (e.isInputError ? 400 : 500);
