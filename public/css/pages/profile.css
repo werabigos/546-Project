@@ -85,6 +85,13 @@
 .empty-list {
   color: #6b7280;
 }
+.followers-following-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+}
 
 @media (max-width: 600px) {
   .profile-columns {

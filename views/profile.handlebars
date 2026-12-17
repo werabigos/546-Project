@@ -9,7 +9,32 @@
     <p id="welcome">{{username}}</p>
   </div>
 
-  <p id="followCounts">{{followersCount}} followers ⋆ {{followingCount}} following</p>
+<div class="followers-following-container">
+  <details >
+      <summary>Followers {{followersCount}}</summary>
+      <ul>
+        {{#each followers}}
+        <li><a href="/users/{{this._id}}">{{this.username}}</a></li>
+        {{else}}
+        <li>No followers yet.</li>
+        {{/each}}
+      </ul>
+  </details>
+
+  <details>
+      <summary>Following {{followingCount}}</summary>
+      <ul>
+        {{#each following}}
+        <li>
+          <a href="/users/{{this._id}}/follow">{{this.username}}</a>
+        </li>
+        {{else}}
+        <li>Not following anyone yet.</li>
+        {{/each}}
+      </ul>
+  </details>
+  </div>
+  {{!-- <p id="followCounts">{{followersCount}} followers ⋆ {{followingCount}} following</p> --}}
 
   {{#if isAuthenticated}}
   {{#unless isOwnProfile}}
