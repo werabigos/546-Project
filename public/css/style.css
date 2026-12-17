@@ -63,6 +63,21 @@ input[type="file"] + div label {
     object-fit: cover; 
 }
 
+#timeline {
+    list-style: none;
+    border-left: 3px solid red;
+    padding-left: 1rem;
+}
+#timeline li {
+    margin-bottom: 1.5rem;
+}
+#timeline img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    margin-right: 6px;
+}
+
 @media (max-width: 400px) {
     .journeys-container {
         grid-template-columns: 1fr;
