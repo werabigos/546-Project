@@ -26,11 +26,14 @@ const upload = multer({
             cb(null, randomUUID() + path.extname(file.originalname).toLowerCase())
     }),
     limits: { fileSize: 10 * 1024 * 1024},
-    // TODO file filter for png, jpeg, heic..
+    fileFilter: (req, file, cb) => {
+        ["image/jpeg", "image/png"].includes(file.mimetype) ? cb(null, true) : cb(new Error("only JPG, PNG photos allowed"));
+    }
 });
 
+// max 10 photos
 const handlePhotoUpload = (req, res, next) => {
-    upload.single("photo")(req, res, (err) => {
+    upload.array("photos", 10)(req, res, (err) => {
         if (err) {
             return res.status(400).json({ error: err.message || "File upload error" });
         }
@@ -65,37 +68,49 @@ router.route("/")
             }
             const journeyId = req.params.journeyId;
             // parse photo for metadata
-            let metadata = {};
-            if (req.file) {
-                try {
-                    // close "file" after reading, or app will crash on photo upload
-                    metadata = (await exifr.parse(await fs.promises.readFile(req.file.path))) || {};
-                } catch {
-                    metadata = {};
-                }
-            }
-            const {latitude, longitude, timestamp, description="", caption=""} = req.body;
+            const files = req.files ?? [];
+            const metadatas = await Promise.all(files.map(async (f) => 
+                // close "file" after reading or app will crash on photo upload
+                (await exifr.parse(await fs.promises.readFile(f.path)).catch(() => null)) ?? {}
+            ));
+            const {latitude, longitude, timestamp, description=""} = req.body;
+            const photoTimes = [].concat(req.body.photoTimes ?? []);
+            const captions = [].concat(req.body.photoCaptions ?? []);
+            const times = metadatas.map((m,i) => m.DateTimeOriginal || photoTimes[i]);
+
+            // take user's manual input for location, or take the first photo with location
             let lat;
             let long;
             let time;
+            const coords = metadatas.find((m) => Number.isFinite(m.latitude) && Number.isFinite(m.longitude));
+            const known = times.filter(Boolean).map((t) => new Date(t));
             // convert lat, long to numbers from strings
-            if (latitude !== undefined && latitude !== "") lat = Number(latitude); else lat = metadata.latitude;
-            if (longitude !== undefined && longitude !== "") long = Number(longitude); else long = metadata.longitude;
-            if (timestamp) time = timestamp; else time = metadata.DateTimeOriginal;
+            if (latitude !== undefined && latitude !== "") lat = Number(latitude); else lat = coords?.latitude;
+            if (longitude !== undefined && longitude !== "") long = Number(longitude); else long = coords?.longitude;
+            if (timestamp) time = timestamp;
+            else if (known.length) time = new Date(Math.min(...known));
 
-            // require user to enter info manually if metadata doesn't go through
-            const missing = [];
+            // require user to enter info manually if metadata doesn't go through on one or more photos
+            const missing = files.filter((f, i) => !times[i]).map((f) => `date for ${f.originalname}`);
             if (lat === undefined || lat === null || Number.isNaN(lat)) missing.push("latitude");
             if (long === undefined || long === null || Number.isNaN(long)) missing.push("longitude");
             if (!time) missing.push("time photo was taken");
             if (missing.length > 0) {
+                // don't give any photos
+                await Promise.all(files.map((f) => fs.promises.unlink(f.path).catch(() => {})));
                 // tell user what they need to enter manually
                 return res.status(400).json({error: `Please enter: ${missing.join(", ")}`, needsManual: true});
             }
 
             const newMapPoint = await mapPointsData.addMapPoints(journeyId, [lat, long], description, time);
-            if (req.file) {
-                await photosData.addPhoto(journeyId, newMapPoint._id.toString(), `/public/photos/${req.file.filename}`, time, caption);
+            for (const [i, f] of files.entries()) {
+                await photosData.addPhoto(
+                    journeyId,
+                    newMapPoint._id.toString(),
+                    `/public/photos/${f.filename}`,
+                    times[i], 
+                    captions[i]
+                );
             }
             return res.status(201).json(newMapPoint);
         }catch(e){

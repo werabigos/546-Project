@@ -1,7 +1,35 @@
 const mapDiv = document.getElementById('map');
 const editForm = document.getElementById('editMapPointForm');
 const deletePoint = document.getElementById('deleteMapPoint');
+const photoForm = document.getElementById("editPhotoForm");
+const photosURL = () => `/journeys/${mapDiv.dataset.journeyId}/mapPoints/${selectedMapPoint._id}/photos`;
 let selectedMapPoint;
+let selectedPhoto;
+
+const selectPhoto = (photo) => {
+    selectedPhoto = photo;
+    const preview = document.getElementById("photoPreview");
+    // show preview if photo exists
+    preview.hidden = !photo;
+    if (photo) {
+        preview.src = photo.imageURL;
+        document.getElementById("photoCaption").textContent = photo.caption;
+    } else {
+        document.getElementById("photoCaption").textContent = "";
+    }
+    // show editable aspects of photo (caption)
+    if (photoForm) {
+        photoForm.hidden = !photo;
+        photoForm.reset();
+        if (photo) photoForm.elements.caption.value = photo.caption; else "";
+    }
+};
+
+const sendPhoto = async (url, options) => {
+    const res = await fetch(url, options);
+    if (res.ok) return location.reload();
+    document.getElementById("mapPointEditError").textContent = (await res.json()).error;
+};
 
 // show the selected map point's information and allow the user to edit or delete it
 const showMapPoint = (point) => {
@@ -14,9 +42,12 @@ const showMapPoint = (point) => {
         const img = document.createElement("img");
         img.src = p.imageURL;
         img.alt = p.caption || "a photo that hasn't been captioned";
-        img.title = p.caption || "";
+        // click the photo to edit it
+        img.addEventListener("click", () => selectPhoto(p));
         return img;
     }));
+    selectPhoto(point.photos[0]);
+
     if (editForm) {
         // fill in current information about the point
         document.getElementById("mapPointEditError").textContent = "";
@@ -100,8 +131,8 @@ const createMap = async () => {
             // add the photo caption if it exists, else use the point description
             // DON'T let users type HTML in here
             const popup = document.createElement("span");
-            popup.textContent = (point.photos.length>0&&point.photos[0].caption) ?
-                point.photos[0].caption : point.description;
+            popup.textContent = (point.photos.length>0&&point.description) ?
+                point.description : point.photos[0].caption ? point.photos[0].caption : "";
             if (popup.textContent) marker.bindPopup(popup).openPopup();
         }
         
@@ -111,3 +142,25 @@ const createMap = async () => {
 };
 
 if (mapDiv) createMap();
+
+if (photoForm) {
+    photoForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const {caption, timestamp} = photoForm.elements;
+        sendPhoto(`${photosURL()}/${selectedPhoto._id}`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({caption:caption.value, timestamp: timestamp.value || undefined})
+        });
+    });
+}
+
+const deletePhoto = document.getElementById("deletePhoto");
+const addPhotosForm = document.getElementById("addPhotosForm");
+if (deletePhoto) deletePhoto.addEventListener("click", () => {
+    if (confirm("Delete selected photo?")) sendPhoto(`${photosURL()}/${selectedPhoto._id}`, {method:"DELETE"});
+});
+if (addPhotosForm) addPhotosForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    sendPhoto(photosURL(), {method:"POST", body: new FormData(event.target)});
+});

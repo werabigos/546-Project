@@ -1,6 +1,27 @@
 const likeButton = document.getElementById("likeButton");
 const likesCountElement = document.getElementById("likesCount");
 const deleteJourneyButton = document.getElementById("deleteJourney");
+
+// give each image upload its own field
+document.querySelectorAll('input[type="file"][name="photos"]').forEach((input) => {
+    const rows = document.createElement("div");
+    input.after(rows);
+    input.addEventListener("change", () => {
+        rows.replaceChildren(...[...input.files].map((file) => {
+            const label = document.createElement("label");
+            label.textContent = `${file.name}: `;
+            const date = document.createElement("input");
+            date.type = "datetime-local";
+            date.name = "photoTimes";
+            const caption = document.createElement("input");
+            caption.name = "photoCaptions";
+            caption.placeholder = "Caption";
+            label.append(date, caption);
+            return label;
+        }));
+    });
+});
+
 if (deleteJourneyButton) {
     deleteJourneyButton.addEventListener("click", async () => {
         const journeyId = deleteJourneyButton.dataset.journeyId;

@@ -24,21 +24,14 @@
     Add MapPoint
   </button>
   <form id="mapPointForm" data-journey-id="{{journey._id}}" hidden>
-    <label for="newStopPhoto">Photo</label>
-    <input type="file" id="newStopPhoto" name="photo" />
+    <label for="newStopPhoto">Photos</label>
+    <input type="file" id="newStopPhoto" name="photos" accept="image/jpeg,image/png" multiple required>
     <label for="newStopDescription">Stop description</label>
     <input
       type="text"
       id="newStopDescription"
       name="description"
       placeholder="Enter a description for this stop..."
-    />
-    <label for="newStopCaption">Photo caption</label>
-    <input
-      type="text"
-      id="newStopCaption"
-      name="caption"
-      placeholder="Enter a caption for this photo..."
     />
     <button
       type="button"
@@ -111,7 +104,7 @@
   <div id="mapPointDiv" hidden>
     <h3 id="mapPointTitle">Stop details</h3>
     <p id="mapPointInfo"></p>
-    <div id="mapPointPhotos"></div>
+    <div id="mapPointDiv"></div>
     {{#if isOwner}}
     <form id="editMapPointForm">
       <label for="editStopDescription">Stop description</label>
@@ -149,10 +142,28 @@
       <button type="button" id="deleteMapPoint">Delete Map Point</button>
     </form>
     <p id="mapPointEditError" role="alert"></p>
+    <form id="addPhotosForm">
+        <input type="file" name="photos" accept="image/jpeg,image/png" multiple required>
+        <button type="submit">Upload Photos</button>
+    </form>
     {{/if}}
   </div>
 </section>
 {{!-- <a href="/feed">Back to Feed</a> --}}
+
+<section class="map-point-photos">
+    <img id="photoPreview" alt="preview of map point photo" hidden>
+    <p id="photoCaption"></p>
+    <div id="mapPointPhotos"></div>
+    {{#if isOwner}}
+        <form id="editPhotoForm" hidden>
+            <input type="text" name="caption" placeholder="Enter a caption...">
+            <input type="datetime-local" name="timestamp">
+            <button type="submit">Save Photo</button>
+            <button type="button" id="deletePhoto">Delete Photo</button>
+        </form>
+    {{/if}}
+</section>
 
 <section class="comments">
   <h2>Comments</h2>
