@@ -19,11 +19,15 @@ Journeys is a web app for saving and sharing your trips. You can add stops and p
    npm install
    ```
 3. Start MongoDB. The app connects to `mongodb://localhost:27017/` and uses the database `Journeys_CS546_Project`.
-4. Start the app:
+4. **(OPTIONAL)** Populate the database via the seed file (for testing purposes):
+   ```
+   node utils/seed.js
+   ```
+6. Start the app:
    ```
    npm start
    ```
-5. Open http://localhost:3000 in your browser.
+7. Open http://localhost:3000 in your browser.
 
 ## How to use it
 
