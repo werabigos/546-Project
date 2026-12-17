@@ -52,7 +52,6 @@ router.route("/profile").get(requireAuthentication, async (req, res) => {
 
 // GET /users/:userId shows another user's profile
 router.route("/users/:userId").get(async (req, res) => {
-  console.log("ENTER USER PROFILE ROUTE");
   try {
     const targetId = helpers.validateObjectId(req.params.userId, "userId");
     const usersCollection = await users();
