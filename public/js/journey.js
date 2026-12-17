@@ -37,7 +37,7 @@ if (likeButton) {
             });
 
             if (!response.ok) {
-                throw new Error(`Failed to ${liked ? "unlike" : "like"} journey`);
+                throw new Error(`Failed to ${liked ? "remove like" : "like"} journey`);
             }
             if (response.redirected){
                 window.location.href = response.url;
@@ -46,7 +46,12 @@ if (likeButton) {
 
             const result = await response.json();
             likeButton.dataset.liked = (!liked).toString();
-            likeButton.textContent = liked ? "Like" : "Unlike";
+            likeButton.querySelector("[data-like-label]").textContent =
+                liked ? "Like" : "Remove like";
+            likeButton.querySelector("svg").setAttribute(
+                "fill",
+                liked ? "none" : "currentColor"
+            );
             document.getElementById("likesCount").textContent = result.likesCount;
         } catch (e) {
             alert(e.message);
