@@ -106,6 +106,11 @@ router.route("/")
                 await Promise.all(files.map((f) => fs.promises.unlink(f.path).catch(() => {})));
                 return res.status(400).json({ error: "Captions cannot exceed 500 characters" });
             }
+            // prevent times in the future
+            if ([time, ...times].some((t) => new Date(t) > new Date())) {
+                await Promise.all(files.map((f) => fs.promises.unlink(f.path).catch(() => {})));
+                return res.status(400).json({error: "Dates cannot be set in the future"});
+            }
             const newMapPoint = await mapPointsData.addMapPoints(journeyId, [lat, long], description, time);
             for (const [i, f] of files.entries()) {
                 await photosData.addPhoto(

@@ -72,6 +72,10 @@ export const updateMapPoint = async (journeyId, mapPointId, updatedFields) => {
         updateData["mapPoints.$.coordinates"] = updatedFields.coordinates;
     }
     if( Object.hasOwn(updatedFields, "timestamp")) {
+        // prevent dates in the future
+        if (new Date(updatedFields.timestamp) > new Date()) {
+            throw helpers.inputError("Date cannot be in the future");
+        }
         updateData["mapPoints.$.timestamp"] =
             helpers.formatTimestamp(new Date(updatedFields.timestamp));
     }
