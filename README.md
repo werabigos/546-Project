@@ -1,6 +1,5 @@
 # Journeys - CS546 Final Project
 ## Zachary Wilkinson, Sydney Faranetta, Weronika Bigos, Runnan Wang, and Shilin Liu
-### * please note that SydneyS6 and sydnar0 are in fact both Sydney; sorry for confusion
 ## https://github.com/werabigos/546-Project
 
 Journeys is a web app for saving and sharing your trips. You can add stops and photos to a map, follow other people, and see their trips.
