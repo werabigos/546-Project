@@ -35,7 +35,9 @@ router.route("/profile").get(requireAuthentication, async (req, res) => {
       username: user.username,
       journeys: userJourneys,
       likedJourneys,
+      followers: followers,
       followersCount: followers?.length ?? 0,
+      following: following,
       followingCount: following?.length ?? 0,
       isOwnProfile: true,
     });
@@ -50,6 +52,7 @@ router.route("/profile").get(requireAuthentication, async (req, res) => {
 
 // GET /users/:userId shows another user's profile
 router.route("/users/:userId").get(async (req, res) => {
+  console.log("ENTER USER PROFILE ROUTE");
   try {
     const targetId = helpers.validateObjectId(req.params.userId, "userId");
     const usersCollection = await users();
@@ -82,7 +85,9 @@ router.route("/users/:userId").get(async (req, res) => {
       createdOn: helpers.formatMDY(new Date(target.createdOn)),
       username: target.username,
       journeys: targetJourneys,
+      followers: followers,
       followersCount: followers?.length ?? 0,
+      following: following,
       followingCount: following?.length ?? 0,
       isFollowing: iFollow,
       isOwnProfile: req.session.user?._id === targetId,

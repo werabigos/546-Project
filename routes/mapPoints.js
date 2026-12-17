@@ -11,6 +11,7 @@ import multer from "multer";
 import path from "path";
 import { randomUUID } from "crypto";
 const router = Router({ mergeParams: true });
+import { readFile } from "node:fs/promises";
 
 const uploadDir = "public/photos";
 fs.mkdirSync(uploadDir, { recursive: true });

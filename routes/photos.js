@@ -5,6 +5,7 @@ import multer from "multer";
 import path from "path";
 import { randomUUID } from "crypto";
 import * as photosData from "../data/photos.js";
+import { readFile } from "node:fs/promises";
 
 import {
     requireAuthentication,
