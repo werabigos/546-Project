@@ -1,11 +1,12 @@
 import { Router } from "express";
 import exifr from 'exifr';
 import fs from "fs";
+import {readFile} from 'fs/promises';
 import multer from "multer";
 import path from "path";
 import { randomUUID } from "crypto";
+import {inputError} from '../utils/helpers.js';
 import * as photosData from "../data/photos.js";
-import { readFile } from "node:fs/promises";
 
 import {
     requireAuthentication,
@@ -26,16 +27,30 @@ const upload = multer({
         filename: (req, file, cb) =>
             cb(null, randomUUID() + path.extname(file.originalname).toLowerCase())
     }),
-    limits: { fileSize: 10 * 1024 * 1024 }
+    limits: { fileSize: 10 * 1024 * 1024 },
+    // allow only jpeg/jpg, and png photos
+    fileFilter: (req, file, cb) => {
+        ["image/jpeg", "image/png"].includes(file.mimetype) ? cb(null, true) : cb(new Error("only JPG, PNG photos allowed"));
+    }
 });
 
 const handlePhotoUpload = (req, res, next) => {
-    upload.single("photo")(req, res, (err) => {
+    upload.array("photos", 10)(req, res, (err) => {
         if (err) {
             return res.status(400).json({ error: err.message || "File upload error" });
         }
         next();
     });
+};
+
+const processPhoto = async (req, photo, i) => {
+    const { journeyId, mapPointId } = req.params;
+    // use readFile to close the "file" to avoid crashing on photo upload
+    const metadata = await exifr.parse(await readFile(photo.path)).catch(() => null);
+    const timestamp = metadata?.DateTimeOriginal || [].concat(req.body.photoTimes ?? [])[i];
+    if (!timestamp) throw inputError(`Enter a date for "${photo.originalname}".`);
+    const caption = [].concat(req.body.photoCaptions ?? [])[i] ?? "";
+    return [journeyId, mapPointId, `/public/photos/${photo.filename}`, timestamp, caption];
 };
 
 router.route("/")
@@ -47,44 +62,51 @@ router.route("/")
         requireJourneyOwnership,
         handlePhotoUpload,
         async (req, res) => {
+            const newPhotos = [];
             try {
-                // Add a photo
-                if (!req.file) {
-                    return res.status(400).json({ error: "Photo file is required" });
+                // check for photos existing
+                if (!req.files?.length) {
+                    return res.status(400).json({ error: "At least one photo file is required" });
                 }
+                const allParams = [];
+                // check that all photos are accounted for before pushing to mongo
+                for (const [i, photo] of req.files.entries()) allParams.push(await processPhoto(req, photo, i));
+                // if every photo has a date
+                for (const param of allParams) newPhotos.push(await photosData.addPhoto(...param));
 
-                const { caption = "", timestamp: userTimestamp } = req.body || {};
-                const { journeyId, mapPointId } = req.params;
+                return res.status(201).json(newPhotos);
+            } catch (e) {
+                // remove unused files
+                if (newPhotos.length === 0) {
+                    await Promise.all((req.files ?? []).map((f) => fs.promises.unlink(f.path).catch(() => {})));
+                }
+                const status = e.status ?? (e.isInputError ? 400 : 500);
+                return res.status(status).json({
+                    error: status === 500
+                        ? "Internal Server error"
+                        : e.message
+                });
+            }
+        }
+    );
 
-                // time photo was taken
-                let timestamp = new Date();
-                // user's preference/manual input should be prioritized over metadata
-                if (userTimestamp) {
-                    timestamp = userTimestamp;
-                }
-                // try to get the metadata if user didn't provide timestamp
-                else {
-                    try {
-                        // close "file" after reading to avoid crashing on photo upload
-                        const metadata = await exifr.parse(await readFile(req.file.path), ['DateTimeOriginal']);
-                        if (metadata && metadata.DateTimeOriginal) {
-                            timestamp = metadata.DateTimeOriginal;
-                        }
-                    } catch {
-                        return res.status(400).json({ error: 'Crashed while trying to retrieve metadata!' });
-                    }
-                }
-                // get url: public/photos
-                const imageURL = `/public/photos/${req.file.filename}`;
-                // send information to mongodb
-                const newPhoto = await photosData.addPhoto(
+router.route("/:photoId")
+    .patch(
+        requireAuthentication,
+        requireJourneyOwnership,
+        async (req, res) => {
+            try {
+                const {journeyId, mapPointId, photoId} = req.params;
+                const {caption, timestamp} = req.body;
+                const update = {};
+                if (caption !== undefined) update.caption = caption;
+                if (timestamp) update.timestamp = timestamp;
+                const newPhoto = await photosData.updatePhoto(
                     journeyId,
                     mapPointId,
-                    imageURL,
-                    timestamp,
-                    caption
+                    photoId,
+                    update
                 );
-
                 return res.status(201).json(newPhoto);
             } catch (e) {
                 const status = e.status ?? (e.isInputError ? 400 : 500);
@@ -95,5 +117,24 @@ router.route("/")
                 });
             }
         }
+    )
+    .delete(
+        requireAuthentication,
+        requireJourneyOwnership,
+        async (req, res) => {
+            try {
+                const {journeyId, mapPointId, photoId} = req.params;
+                const deleteResult = await photosData.deletePhoto(journeyId, mapPointId, photoId);
+                await fs.promises.unlink(path.join(uploadDir, path.basename(deleteResult.imageURL))).catch(() => {});
+                return res.status(201).json(deleteResult);
+            } catch (e) {
+                const status = e.status ?? (e.isInputError ? 400 : 500);
+                return res.status(status).json({
+                    error: status === 500
+                        ? "Internal Server error"
+                        : e.message
+                });
+            }
+        } 
     );
 export default router;
