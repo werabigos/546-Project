@@ -105,6 +105,12 @@ export const unfollowUser = async (currentUserId, targetUserId) => {
     throw new Error("Could not complete unfollow operation");
   }
 
+  // remove user if they are tagged
+  await usersCollection.updateOne(
+    {_id: new ObjectId(cleanTargetId)},
+    {$pull: {taggedJourneys: {$in: currentUser.createdJourneys ?? []}}}
+  );
+
   return {
     following: false,
     currentUserId: cleanCurrentId,
