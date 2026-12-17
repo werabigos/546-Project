@@ -33,16 +33,42 @@ editJourneyForm.addEventListener("submit", async (event) => {
     let description = formData.get("description");
     let hashtags = formData.get("hashtags") ?? "";
     let hashtagsArray;
-    try{
+    try {
         validateString(start, "start");
         validateString(destination, "destination");
         validateString(description, "description");
-        hashtagsArray = hashtags.split(",").map(tag => tag.trim()).filter(tag => tag !== "");
-        if (!Array.isArray(hashtagsArray)) throw inputError(`'hashtags' must be an array`);
+
+        start = start.trim();
+        destination = destination.trim();
+        description = description.trim();
+
+        if (start.length > 100) throw inputError("Start cannot exceed 100 characters");
+        if (destination.length > 100) throw inputError("Destination cannot exceed 100 characters");
+        if (description.length > 2000) throw inputError("Description cannot exceed 2000 characters");
+
+        hashtagsArray = hashtags
+            .split(",")
+            .map((tag) => tag.trim().replace(/^#+/, ""))
+            .filter((tag) => tag !== "");
+
+        if (hashtagsArray.length > 20) {
+            throw inputError("Cannot exceed 20 hashtags");
+        }
+        for (const tag of hashtagsArray) {
+            if (tag.length > 30) {
+            throw inputError(`Hashtag "${tag}" cannot exceed 30 characters`);
+            }
+            if (!/^[a-zA-Z0-9_-]+$/.test(tag)) {
+            throw inputError(
+                `Hashtag "${tag}" can only contain letters, numbers, underscores, or hyphens`
+            );
+            }
+        }
     } catch (e) {
         alert(e.message);
         return;
     }
+
     // If validation passes, you can proceed with form submission or further processing
     const updateData ={
         start,

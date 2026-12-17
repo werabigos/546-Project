@@ -13,6 +13,10 @@
 </ul>
 {{/if}}
 
-{{#if isAuthenticated}}
-<a href="/profile">Back to Profile</a>
-{{/if}}
+<p>
+  <a href="/feed">Back to Feed</a>
+  {{#if isAuthenticated}}
+  <span aria-hidden="true">|</span>
+  <a href="/profile">Back to Profile</a>
+  {{/if}}
+</p>

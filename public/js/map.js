@@ -35,7 +35,9 @@ const sendPhoto = async (url, options) => {
 const showMapPoint = (point) => {
     selectedMapPoint = point;
     document.getElementById("mapPointDiv").hidden = false;
-    document.getElementById("mapPointTitle").textContent = point.description || "Map point";
+    const titleEl = document.getElementById("mapPointTitle");
+    titleEl.textContent = point.description || "Map point";
+    titleEl.focus();
     document.getElementById("mapPointInfo").textContent =
         `${point.coordinates.join(", ")} at ${point.timestamp}\n${point.description}`;
     document.getElementById("mapPointPhotos").replaceChildren(...point.photos.map((p) => {
@@ -49,7 +51,6 @@ const showMapPoint = (point) => {
     selectPhoto(point.photos[0]);
 
     if (editForm) {
-        // fill in current information about the point
         document.getElementById("mapPointEditError").textContent = "";
         editForm.elements.description.value = point.description;
         editForm.elements.latitude.value = point.coordinates[0];
@@ -57,6 +58,7 @@ const showMapPoint = (point) => {
         editForm.elements.timestamp.value = point.timestamp.replace(" ", "T");
     }
 };
+
 
 // send the changes, whether it's updating or deleting the map point
 const updateMapPoint = async (method, body) => {
@@ -109,8 +111,9 @@ const createMap = async () => {
         map.fitBounds(coords, {padding:[30,30]});
 
         // add mapPoints to the map
-        for (let point of mapPoints) {
-            const marker = L.marker(point.coordinates).addTo(map);
+        for (const [index, point] of mapPoints.entries()) {
+            const label = `Stop ${index + 1}: ${point.description || point.coordinates.join(", ")}`;
+            const marker = L.marker(point.coordinates, { alt: label, title: label }).addTo(map);
             if (point.photos.length !== 0) {
                 marker.setIcon(L.icon({
                     iconUrl: point.photos[0].imageURL,
@@ -131,8 +134,7 @@ const createMap = async () => {
             // add the photo caption if it exists, else use the point description
             // DON'T let users type HTML in here
             const popup = document.createElement("span");
-            popup.textContent = (point.photos.length>0&&point.description) ?
-                point.description : point.photos[0].caption ? point.photos[0].caption : "";
+            popup.textContent = point.description || point.photos[0]?.caption || "";
             if (popup.textContent) marker.bindPopup(popup).openPopup();
         }
         

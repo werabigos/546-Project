@@ -1,5 +1,5 @@
 #profileView {
-  max-width: 640px;
+  max-width: 900px;
   margin: 0 auto;
   padding: 1rem;
   text-align: center;
@@ -54,37 +54,47 @@
   text-decoration: none;
 }
 
-#profileView h2 {
-  width: 60%;
-  margin: 0 auto 0.5rem 0;
-  margin-left: auto;
+.profile-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
   text-align: left;
 }
 
-#profileJourneys {
-  width: 60%;
-  margin-left: auto;
+.journey-list {
   list-style: none;
   padding: 0;
-  text-align: left;
+  overflow-wrap: anywhere;
 }
 
-
-#profileJourneys li {
+.journey-list li {
   padding: 0.75rem 0;
   border-bottom: 1px solid #e5e7eb;
 }
 
-#profileJourneys a {
+.journey-list a {
   color: #000;
   text-decoration: none;
 }
 
-#profileJourneys a:hover {
+.journey-list a:hover {
   text-decoration: underline;
 }
 
-#noJourneys {
-  margin-top: 1rem;
+.empty-list {
   color: #6b7280;
+}
+.followers-following-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+}
+
+@media (max-width: 600px) {
+  .profile-columns {
+    grid-template-columns: 1fr;
+  }
 }

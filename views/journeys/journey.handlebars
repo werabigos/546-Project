@@ -1,5 +1,9 @@
+<div class="journey-page">
+<link rel="stylesheet" href="/public/css/pages/journey.css">
 <a id="backToFeedLink" href="/">Feed</a>
+<span aria-hidden="true">|</span>
 <a id="profileLink" href="/profile">Profile</a>
+
 <h1>{{journey.start}} to {{journey.destination}}</h1>
 <p>{{journey.description}}</p>
 <p>Created on: {{journey.createdOn}}</p>
@@ -11,10 +15,23 @@
   <span>#{{this}}</span>
   {{/each}}
 </div>
+<div id="taggedFriendsBar" data-journey-id="{{journey._id}}" data-is-owner="{{isOwner}}">
+  <strong>Tagged friends:</strong>
+  <span id="taggedFriendsDisplay">None</span>
+  {{#if isOwner}}
+  <button type="button" id="toggleTagFriendsBtn">Tag Friends</button>
+  <div id="ownerTagFriendsPanel" hidden>
+    <div id="ownerTagFriendsCheckboxes"></div>
+    <button type="button" id="saveTaggedFriendsBtn">Save Tagged Friends</button>
+  </div>
+  {{/if}}
+</div>
 <div>
   {{#if isOwner}}
   <a href="/journeys/{{journey._id}}/edit">Edit Journey</a>
+  <span aria-hidden="true">|</span>
   <button id="deleteJourney" data-journey-id="{{journey._id}}">Delete Journey</button>
+  <span aria-hidden="true">|</span>
   <button
     id="addMapPoint"
     type="button"
@@ -25,12 +42,13 @@
   </button>
   <form id="mapPointForm" data-journey-id="{{journey._id}}" hidden>
     <label for="newStopPhoto">Photos</label>
-    <input type="file" id="newStopPhoto" name="photos" accept="image/jpeg,image/png" multiple required>
+    <input type="file" id="newStopPhoto" name="photos" accept="image/jpeg,image/png" multiple>
     <label for="newStopDescription">Stop description</label>
     <input
       type="text"
       id="newStopDescription"
       name="description"
+      maxlength="500"
       placeholder="Enter a description for this stop..."
     />
     <button
@@ -48,6 +66,8 @@
         id="newStopLatitude"
         name="latitude"
         step="any"
+        min="-90"
+        max="90"
         placeholder="Latitude"
       />
       <label for="newStopLongitude">Longitude</label>
@@ -56,6 +76,8 @@
         id="newStopLongitude"
         name="longitude"
         step="any"
+        min="-180"
+        max="180"
         placeholder="Longitude"
       />
       <label for="newStopTimestamp">Date and time</label>
@@ -73,7 +95,10 @@
     data-journey-id="{{journey._id}}"
     data-liked="true"
   >
-    Unlike
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>
+  </svg>
+    <span data-like-label>Remove like</span>
   </button>
   {{else}}
   <button
@@ -82,7 +107,10 @@
     data-journey-id="{{journey._id}}"
     data-liked="false"
   >
-    Like
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>
+    </svg>
+    <span data-like-label>Like</span>
   </button>
   {{/if}}
   {{else}}
@@ -102,9 +130,8 @@
     aria-label="Map of journey stops"
   ></div>
   <div id="mapPointDiv" hidden>
-    <h3 id="mapPointTitle">Stop details</h3>
+    <h3 id="mapPointTitle" tabindex="-1">Stop details</h3>
     <p id="mapPointInfo"></p>
-    <div id="mapPointDiv"></div>
     {{#if isOwner}}
     <form id="editMapPointForm">
       <label for="editStopDescription">Stop description</label>
@@ -119,6 +146,8 @@
         type="number"
         id="editStopLatitude"
         step="any"
+        min="-90"
+        max="90"
         name="latitude"
         required
       />
@@ -127,6 +156,8 @@
         type="number"
         id="editStopLongitude"
         step="any"
+        min="-180"
+        max="180"
         name="longitude"
         required
       />
@@ -174,11 +205,12 @@
     method="POST"
     data-journey-id="{{journey._id}}"
   >
-    <label for="commentInput">Your comment</label>
+    <label for="commentInput">Add a comment</label>
     <textarea
       id="commentInput"
       name="comment"
       aria-describedby="commentError"
+      placeholder="Write your comment here..."
       required
     ></textarea>
     <p id="commentError" role="alert" hidden></p>
@@ -199,6 +231,80 @@
   <p id="noCommentsMsg" {{#if comments.length}}hidden{{/if}}>No comments yet.</p>
 </section>
 
+<script>
+(() => {
+  const bar = document.getElementById("taggedFriendsBar");
+  if (!bar) return;
+  const journeyId = bar.dataset.journeyId;
+  const isOwner = bar.dataset.isOwner === "true";
+  const displayEl = document.getElementById("taggedFriendsDisplay");
+  const toggleBtn = document.getElementById("toggleTagFriendsBtn");
+  const panel = document.getElementById("ownerTagFriendsPanel");
+  const checkboxesEl = document.getElementById("ownerTagFriendsCheckboxes");
+  const saveBtn = document.getElementById("saveTaggedFriendsBtn");
+
+  let currentTaggedIds = new Set();
+
+  const renderTagged = (friends) => {
+    currentTaggedIds = new Set(friends.map((f) => f._id));
+    if (!friends.length) {
+      displayEl.textContent = "None";
+      return;
+    }
+    displayEl.innerHTML = friends
+      .map((f) => `<a href="/users/${f._id}">@${f.username}</a>`) .join(", "); };  const loadTags = async () => { try { const res = await fetch(`/follows/journeys/${journeyId}/tags`, {
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      renderTagged(data.taggedFriends || []);
+    } catch {}
+  };
+
+  loadTags();
+
+  if (isOwner && toggleBtn && panel && checkboxesEl && saveBtn) {
+    toggleBtn.addEventListener("click", async () => {
+      panel.hidden = !panel.hidden;
+      if (panel.hidden) return;
+      try {
+        const res = await fetch("/follows/me/following", {
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const following = data.following || [];
+        if (!following.length) {
+          checkboxesEl.textContent = "Follow users first to tag them.";
+          return;
+        }
+        checkboxesEl.innerHTML = "";
+        for (const f of following) {
+          const label = document.createElement("label");
+          label.style.marginRight = "0.75rem";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = f._id;
+          cb.checked = currentTaggedIds.has(f._id);
+          label.appendChild(cb);
+          label.appendChild(document.createTextNode(`@${f.username}`)); checkboxesEl.appendChild(label); } } catch {} });  saveBtn.addEventListener("click", async () => { const friendIds = Array.from( checkboxesEl.querySelectorAll("input[type='checkbox']:checked") ).map((cb) => cb.value); try { const res = await fetch(`/follows/journeys/${journeyId}/tags`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({ friendIds }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        renderTagged(data.taggedFriends || []);
+        panel.hidden = true;
+      } catch {}
+    });
+  }
+})();
+</script>
 <script src="/public/js/journey.js"></script>
 <script src="/leaflet/leaflet.js"></script>
 <script src="/public/js/map.js"></script>
+</div>

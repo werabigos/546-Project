@@ -6,7 +6,7 @@
   <h2 class="visually-hidden">Journey feed</h2>
   <nav class="feed-nav">
     {{#if isAuthenticated}}
-    <a id="profileLink" href="/profile">Profile Page</a>
+    <a id="profileLink" href="/profile">Profile</a>
     <a id="signoutLink" href="/signout">Sign out</a>
     {{else}}
     <div class="auth-links">
@@ -16,6 +16,47 @@
     </div>
     {{/if}}
   </nav>
+
+  {{#if isAuthenticated}}
+  <form id="searchForm" class="search-form" role="search">
+    <div class="search-row">
+    <button type="submit" class="search-icon-btn" aria-label="Search">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+      </svg>
+    </button>
+      <input type="search" id="query" name="query" placeholder="Search journeys..." />
+    </div>
+
+
+    <details>
+      <summary>Filters</summary>
+      <div class="search-form">
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" placeholder="start, destination, or stop" />
+
+        <label for="hashtags">Hashtags</label>
+        <input type="text" id="hashtags" name="hashtags" placeholder="e.g., #travel, #adventure" />
+
+        <label for="startDate">Posted from</label>
+        <input type="date" id="startDate" name="startDate" placeholder="e.g., 2023-01-01" />
+
+        <label for="endDate">Posted until</label>
+        <input type="date" id="endDate" name="endDate" placeholder="e.g., 2023-12-31" />
+
+        <label for="minLikes">Minimum likes</label>
+        <input type="number" id="minLikes" name="minLikes" min="0" placeholder="e.g., 5" />
+
+        <label for="sortBy">Sort by</label>
+        <select id="sortBy" name="sortBy">
+          <option value="recent">Most recent</option>
+          <option value="popular">Most liked</option>
+          <option value="oldest">Oldest</option>
+        </select>
+      </div>
+    </details>
+  </form>
+  {{/if}}
 
   <div class="feed-controls">
     <button

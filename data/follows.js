@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
 import { inputError, validateObjectId } from "../utils/helpers.js";
-import { users } from "../config/mongoCollections.js";
+import { journeys, users } from "../config/mongoCollections.js";
 
 
 // current user follow the target user
@@ -189,4 +189,80 @@ export const isFollowing = async (currentUserId, targetUserId) => {
     Array.isArray(currentUser.following) &&
     currentUser.following.includes(cleanTargetId)
   );
+};
+
+
+//get all user tagged
+export const getTaggedFriendsForJourney = async (journeyId) => {
+  const cleanJourneyId = validateObjectId(journeyId, "journeyId");
+  const usersCollection = await users();
+
+  const docs = await usersCollection
+    .find({ taggedJourneys: cleanJourneyId })
+    .project({ _id: 1, username: 1 })
+    .toArray();
+
+  return docs.map((u) => ({
+    _id: u._id.toString(),
+    username: u.username,
+  }));
+};
+
+//set the tagged friend
+export const setJourneyTaggedFriends = async (
+  currentUserId,
+  journeyId,
+  friendIds
+) => {
+  const cleanCurrentId = validateObjectId(currentUserId, "currentUserId");
+  const cleanJourneyId = validateObjectId(journeyId, "journeyId");
+
+  if (!Array.isArray(friendIds)) {
+    throw inputError("friendIds must be an array");
+  }
+
+  const journeysCollection = await journeys();
+  const journey = await journeysCollection.findOne({
+    _id: new ObjectId(cleanJourneyId),
+  });
+  if (!journey) {
+    throw inputError("Journey not found");
+  }
+  if (journey.userId.toString() !== cleanCurrentId) {
+    throw inputError("Only the journey owner can tag friends on this trip");
+  }
+
+  const cleanFriendIds = [
+    ...new Set(
+      friendIds
+        .map((id) => validateObjectId(id, "friendId"))
+        .filter((id) => id !== cleanCurrentId)
+    ),
+  ];
+
+  const usersCollection = await users();
+  if (cleanFriendIds.length > 0) {
+    const validCount = await usersCollection.countDocuments({
+      _id: { $in: cleanFriendIds.map((id) => new ObjectId(id)) },
+    });
+    if (validCount !== cleanFriendIds.length) {
+      throw inputError("One or more tagged friends do not exist");
+    }
+  }
+
+  //remove the journeyId from anyone previously tagged
+  await usersCollection.updateMany(
+    { taggedJourneys: cleanJourneyId },
+    { $pull: { taggedJourneys: cleanJourneyId } }
+  );
+
+  //add journeyId to the newly selected friends
+  if (cleanFriendIds.length > 0) {
+    await usersCollection.updateMany(
+      { _id: { $in: cleanFriendIds.map((id) => new ObjectId(id)) } },
+      { $addToSet: { taggedJourneys: cleanJourneyId } }
+    );
+  }
+
+  return await getTaggedFriendsForJourney(cleanJourneyId);
 };

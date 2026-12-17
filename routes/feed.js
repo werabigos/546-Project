@@ -6,6 +6,7 @@ import {
 } from "../data/feed.js";
 import { validateObjectId, inputError } from "../utils/helpers.js";
 import { requireAuthentication } from "../middleware.js";
+import { searchJourneys } from "../data/search.js";
 
 const router = Router();
 
@@ -309,6 +310,37 @@ router.get("/following", async (req, res) => {
       title: "Error",
       num: "500",
       error: "Internal server error",
+    });
+  }
+});
+
+router.get("/search", async (req, res) => {
+  // keep only plain strings from the URL
+  const text = (key) =>
+    typeof req.query[key] === "string" ? req.query[key].trim() : "";
+
+  try {
+    const { limit, skip } = parseFeedOptions({
+      limit: req.query.limit,
+      skip: req.query.skip,
+    });
+    const startDate = text("startDate");
+    const endDate = text("endDate");
+    const journeys = await searchJourneys({
+      query: text("query"),
+      location: text("location"),
+      hashtags: text("hashtags").split(/[\s,]+/).filter((t) => t.replace(/#/g, "")),
+      startDate: startDate && `${startDate}T00:00:00`,
+      endDate: endDate && `${endDate}T23:59:59.999`,
+      minLikes: text("minLikes"),
+      sortBy: text("sortBy"),
+      limit,
+      skip,
+    });
+    return res.status(200).json({ journeys });
+  } catch (e) {
+    return res.status(e.isInputError ? 400 : 500).json({
+      error: e.isInputError ? e.message : "Internal server error",
     });
   }
 });

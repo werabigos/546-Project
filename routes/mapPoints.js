@@ -102,6 +102,10 @@ router.route("/")
                 return res.status(400).json({error: `Please enter: ${missing.join(", ")}`, needsManual: true});
             }
 
+            if (captions.some((c) => c.trim().length > 500)) {
+                await Promise.all(files.map((f) => fs.promises.unlink(f.path).catch(() => {})));
+                return res.status(400).json({ error: "Captions cannot exceed 500 characters" });
+            }
             const newMapPoint = await mapPointsData.addMapPoints(journeyId, [lat, long], description, time);
             for (const [i, f] of files.entries()) {
                 await photosData.addPhoto(
@@ -112,6 +116,7 @@ router.route("/")
                     captions[i]
                 );
             }
+            
             return res.status(201).json(newMapPoint);
         }catch(e){
             const status = e.status ?? (e.isInputError ? 400 : 500);

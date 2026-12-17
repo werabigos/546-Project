@@ -4,6 +4,8 @@
   const loadMoreBtn = document.getElementById("loadMoreBtn");
   const tabButtons = document.querySelectorAll("[data-feed-tab]");
   const daysSelect = document.getElementById("feedDaysFilter");
+  const searchForm = document.getElementById("searchForm");
+  let searchParams = new URLSearchParams();
 
   if (!feedContainer) return;
 
@@ -29,6 +31,12 @@
   };
 
   const buildEndpoint = (tab, skip = 0) => {
+    if (tab === "search") {
+      const query = new URLSearchParams(searchParams);
+      query.set("limit", String(PAGE_LIMIT));
+      query.set("skip", String(skip));
+      return `/feed/search?${query}`;
+    }
     const params = new URLSearchParams({
       limit: String(PAGE_LIMIT),
       skip: String(skip),
@@ -119,7 +127,9 @@
 
       if (journeys.length === 0 && !append) {
         const emptyMsg =
-          tab === "friends"
+          tab === "search"
+            ? "No journeys match your search."
+            : tab === "friends"
             ? "No journeys from mutual friends yet. Try Recommended or Following!"
             : tab === "following"
             ? "You aren't following anyone with journeys yet."
@@ -171,10 +181,22 @@
     });
   }
 
+  searchForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    searchParams = new URLSearchParams(new FormData(searchForm));
+    currentTab = "search";
+    feedContainer.dataset.feedType = currentTab;
+    updateActiveTabUI(currentTab);
+    loadFeed(currentTab);
+  });
+
   //the initial load if home handlebars rendered without server injected journeys
   if (currentSkip === 0) {
     loadFeed(currentTab, { append: false });
   } else {
     updateActiveTabUI(currentTab);
+    if (loadMoreBtn) {
+      loadMoreBtn.hidden = currentSkip < PAGE_LIMIT;
+    }
   }
 })();
